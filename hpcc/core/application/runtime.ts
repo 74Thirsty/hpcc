@@ -1,16 +1,24 @@
 import { compileContext, type ContextAssignment, type ContextSourceDefinition, type CompiledContext, type TokenCounter } from '../context/compiler.ts';
 import { validateOrganizationGraph, type OrganizationGraph } from '../organization/registry.ts';
 import { parseRuntimeConfig } from './config.ts';
+import type { StateRecord, StateWrite } from '../persistence/state-store.ts';
+
+export interface RuntimeStateStore {
+  save(record: StateWrite<unknown>, expectedVersion: number | null): Promise<StateRecord<unknown>>;
+}
 
 export interface HpccRuntimeOptions {
   organization: OrganizationGraph;
+  tenantId?: string;
   contextSources: readonly ContextSourceDefinition[];
   countTokens: TokenCounter;
+  stateStore?: RuntimeStateStore;
 }
 
 export interface HpccRuntime {
   health(): { status: 'READY'; organizationId: string; positions: number; contextSources: number };
   compileAssignment(assignment: ContextAssignment): CompiledContext;
+  compileAndPersistAssignment(assignment: ContextAssignment): Promise<{ context: CompiledContext; record: StateRecord<unknown> }>;
 }
 
 /** Canonical runtime boundary for validated organization-bound context compilation. */
@@ -18,6 +26,8 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
   if (!options || typeof options !== 'object') throw new Error('runtime options are required');
   const validation = validateOrganizationGraph(options.organization);
   if (!validation.valid) throw new Error(`invalid organization graph: ${validation.errors.join('; ')}`);
+  const tenantId = options.tenantId ?? options.organization.organizationId;
+  if (typeof tenantId !== 'string' || tenantId.trim() === '') throw new Error('runtime tenant id is required');
   if (!Array.isArray(options.contextSources) || typeof options.countTokens !== 'function') {
     throw new Error('runtime context sources and token counter are required');
   }
@@ -39,14 +49,34 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
       }
       return compileContext(options.contextSources, assignment, options.countTokens);
     },
+    async compileAndPersistAssignment(assignment) {
+      if (!options.stateStore) throw new Error('durable state store is not configured');
+      const context = this.compileAssignment(assignment);
+      const record: StateWrite<unknown> = {
+        tenantId,
+        namespace: 'assignments',
+        id: assignment.id,
+        payload: {
+          assignmentId: assignment.id,
+          positionId: assignment.positionId,
+          jurisdiction: assignment.jurisdiction,
+          context: { included: context.included, excluded: context.excluded, totalTokens: context.totalTokens, compilerVersion: context.compilerVersion },
+          preparedAt: new Date().toISOString(),
+        },
+      };
+      const saved = await options.stateStore.save(record, null);
+      return { context, record: saved };
+    },
   };
 }
 
-export function createHpccRuntimeFromConfig(value: unknown, countTokens: TokenCounter): HpccRuntime {
+export function createHpccRuntimeFromConfig(value: unknown, countTokens: TokenCounter, stateStore?: RuntimeStateStore): HpccRuntime {
   const config = parseRuntimeConfig(value);
   return createHpccRuntime({
+    tenantId: config.tenantId,
     organization: config.organization,
     contextSources: config.contextSources,
     countTokens,
+    stateStore,
   });
 }

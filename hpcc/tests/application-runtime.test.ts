@@ -43,3 +43,23 @@ test('runtime bootstraps from a validated configuration envelope', () => {
   const runtime = createHpccRuntimeFromConfig({ tenantId: 'stratagem', organization, contextSources: sources }, tokenCount);
   assert.equal(runtime.health().organizationId, 'stratagem');
 });
+
+test('runtime persists the compiled context manifest before reporting the assignment prepared', async () => {
+  const writes: Array<{ record: unknown; version: number | null }> = [];
+  const stateStore = {
+    async save(record: { tenantId: string; namespace: string; id: string; payload: unknown }, expectedVersion: number | null) {
+      writes.push({ record, version: expectedVersion });
+      return { tenantId: record.tenantId, namespace: record.namespace, id: record.id, payload: record.payload, version: 1 };
+    },
+  };
+  const runtime = createHpccRuntime({ organization, contextSources: sources, countTokens: tokenCount, stateStore });
+  const result = await runtime.compileAndPersistAssignment({
+    id: 'task-persisted', positionId: 'engineer', jurisdiction: 'hpcc',
+    requiredSourceIds: ['engineering'], tokenBudget: 32,
+  });
+  assert.equal(result.context.included.length, 2);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].version, null);
+  assert.equal((writes[0].record as { namespace: string }).namespace, 'assignments');
+  assert.equal((writes[0].record as { id: string }).id, 'task-persisted');
+});
