@@ -94,6 +94,8 @@ Optimization must never silently compromise governance, accuracy, security, or o
 
 System Architecture
 
+
+```mermaid
 flowchart TD
     A[Organization Owner] --> B[Command Center]
     B --> C[Governance Engine]
@@ -113,6 +115,8 @@ flowchart TD
     O --> F
     N --> G
     M --> B
+```
+
 
 Context Hierarchy
 
@@ -131,6 +135,7 @@ Context layers represent logical authority and applicability. They do not requir
 
 Context Compilation Lifecycle
 
+```mermaid
 flowchart TD
     A[Receive Assignment] --> B[Resolve Authority]
     B --> C[Resolve Hierarchy]
@@ -147,6 +152,7 @@ flowchart TD
     L --> M[Verify Results]
     M --> N[Persist Evidence]
     N --> O[Consolidate Knowledge]
+```
 
 If required authority, mandatory context, or operational prerequisites cannot be established, execution must halt or escalate according to applicable governance.
 
@@ -268,6 +274,7 @@ Repository Structure
 
 The following represents the preliminary repository architecture.
 
+```text
 hpcc/
 ├── README.md
 ├── SPECIFICATION.md
@@ -312,6 +319,7 @@ hpcc/
 ├── docs/
 ├── scripts/
 └── runtime/
+```
 
 The scaffold is subject to architectural validation.
 
@@ -321,6 +329,7 @@ Organizational Architecture
 
 HPCC separates its universal operating infrastructure from the organizations using it.
 
+```mermaid
 flowchart TD
     A[HPCC Platform] --> B[Organization]
     B --> C[Executive Authority]
@@ -335,6 +344,7 @@ flowchart TD
     H --> L[Assigned Persona]
     I --> M[Assigned Persona]
     J --> N[Assigned Persona]
+```
 
 Organizations define their own:
 
@@ -356,10 +366,12 @@ A position is an organizational unit of responsibility and authority.
 
 A preliminary position definition consists of:
 
+```text
 position-title/
 ├── SOUL.md
 ├── POSITION.yaml
 └── MANIFEST.yaml
+```
 
 File	Responsibility
 SOUL.md	Position identity, mission, responsibilities, and governing philosophy
@@ -410,6 +422,7 @@ Operational intelligence should support investigation, diagnosis, accountability
 
 Continuous Improvement
 
+```mermaid
 flowchart LR
     A[Execute] --> B[Measure]
     B --> C[Evaluate]
@@ -421,6 +434,7 @@ flowchart LR
     G -->|No| I[Reject Candidate]
     H --> A
     I --> A
+```
 
 HPCC must distinguish between proposed improvements, experimental changes, and validated production behavior.
 
@@ -582,6 +596,7 @@ I would establish the following as our proposed target repository architecture, 
 
 1. Complete repository structure
 
+```text
 hpcc/
 ├── README.md
 ├── LICENSE
@@ -810,6 +825,7 @@ hpcc/
     ├── test.sh
     ├── benchmark.sh
     └── validate.sh
+```
 
 2. The most important files
 
@@ -837,6 +853,7 @@ The HPCC engine should remain independent of Stratagem’s actual organizational
 
 A separate private deployment repository, provisionally named stratagem-organization, could contain:
 
+```text
 stratagem-organization/
 ├── ORGANIZATION.yaml
 ├── GOVERNANCE.md
@@ -892,6 +909,7 @@ department/
 │       └── PERMISSIONS.yaml
 ├── knowledge/
 └── resources/
+```
 
 Approved SOPs would remain specific to agentic trading under our existing governance.
 
@@ -901,6 +919,7 @@ This is potentially one of the most important concepts in the entire project.
 
 Instead of loading hundreds of documents into an agent, HPCC resolves a manifest describing its context requirements.
 
+```js
 version: 1
 agent: ARCHITECT-001
 inheritance:
@@ -931,6 +950,7 @@ failure:
   missing_mandatory_context: halt
   conflicting_governance: escalate
   unauthorized_action: deny
+```
 
 5. Database architecture
 
