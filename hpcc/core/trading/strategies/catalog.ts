@@ -63,8 +63,8 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-006.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/remaining_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
-    "assetApplicability": "NOT_ASSESSED"
+    "status": "INTEGRATED",
+    "assetApplicability": "UNVERIFIED"
   },
   {
     "id": "adv_market_profile",

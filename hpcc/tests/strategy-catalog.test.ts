@@ -15,6 +15,7 @@ test('catalog distinguishes integrated source implementations from the unimpleme
   assert.equal(getStrategyDefinition('adv_dca')?.status, 'POLICY_ONLY');
   assert.equal(getStrategyDefinition('adv_elliott_wave_analysis')?.status, 'INTEGRATED');
   assert.equal(getStrategyDefinition('adv_fibonacci_retracement')?.status, 'INTEGRATED');
+  assert.equal(getStrategyDefinition('adv_grid_trading')?.status, 'INTEGRATED');
 });
 
 test('catalog preserves exact source identifiers and provenance instead of inventing entries', () => {

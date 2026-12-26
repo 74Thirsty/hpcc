@@ -6,6 +6,7 @@ import type { AdaptiveInput } from '../core/trading/strategies/adaptive-moving-a
 import type { DcaInput } from '../core/trading/strategies/dca.ts';
 import type { ElliottWaveInput } from '../core/trading/strategies/elliott-wave-proxy.ts';
 import type { FibonacciInput } from '../core/trading/strategies/fibonacci-retracement.ts';
+import type { GridInput } from '../core/trading/strategies/grid-trading.ts';
 
 const organization = {
   organizationId: 'stratagem',
@@ -41,6 +42,11 @@ const fibonacciInput: FibonacciInput = {
     .map((close, i) => ({ timestamp: i, high: close + 1, low: close - 1, close, volume: 100 })),
   quote: { bid: 102.3, ask: 102.5, observedAt: Date.now(), maxAge: 60_000 },
 };
+const gridInput: GridInput = {
+  instrument: 'TEST', timeframe: '1d',
+  bars: Array.from({ length: 30 }, (_, i) => ({ timestamp: i, high: 100.1, low: 99.9, close: 100, volume: 100 })),
+  quote: { bid: 99.9, ask: 100.1, observedAt: Date.now(), maxAge: 60_000 },
+};
 function runtime() {
   return createHpccRuntime({ organization, contextSources: sources, countTokens: (text) => text.length });
 }
@@ -48,9 +54,9 @@ function runtime() {
 test('canonical runtime exposes strategy catalog coverage without counting placeholders as implemented', () => {
   const coverage = runtime().health().strategyCatalog;
   assert.equal(coverage.total, 101);
-  assert.equal(coverage.integrated, 4);
+  assert.equal(coverage.integrated, 5);
   assert.equal(coverage.policyOnly, 1);
-  assert.equal(coverage.notImplemented, 96);
+  assert.equal(coverage.notImplemented, 95);
 });
 
 test('canonical runtime dispatches strategy 001 only through the position jurisdiction', () => {
@@ -73,6 +79,13 @@ test('canonical runtime dispatches strategy 005 through the position jurisdictio
   const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'adv_fibonacci_retracement', fibonacciInput);
   assert.equal(result.status, 'SIGNAL');
   assert.equal(result.strategyId, 'adv_fibonacci_retracement');
+});
+
+test('canonical runtime dispatches strategy 006 setup gate through position jurisdiction without fabricating an order signal', () => {
+  const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'adv_grid_trading', gridInput);
+  assert.equal(result.status, 'NO_SIGNAL');
+  assert.equal(result.strategyId, 'adv_grid_trading');
+  if (result.status === 'NO_SIGNAL') assert.equal(result.reason, 'grid_setup_requires_execution_manager');
 });
 
 test('canonical runtime dispatches strategy 003 as a non-directional policy result', () => {

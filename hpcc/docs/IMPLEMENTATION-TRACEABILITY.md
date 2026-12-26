@@ -1,6 +1,6 @@
 # HPCC Implementation Traceability Register
 
-Snapshot: 2026-12-26T18:50:38Z
+Snapshot: 2026-12-26T18:54:57Z
 Authority: ST-ENG-HPCC-003 Rev 001, ST-ENG-HPCC-003-A001, and ST-ENG-HPCC-003-A002
 Repository baseline: `06c92be121edef96ee8f18eac892e107bafdf003`; current implementation HEAD at snapshot must be read from Git.
 
@@ -11,11 +11,11 @@ This register records observed evidence, not completion. A row status applies to
 | Measure | Count | Evidence / meaning |
 |---|---:|---|
 | Strategies identified | 101 | `docs/HPCC-STRATEGY-PARITY.csv` owner-established inventory |
-| Detector implementations | 4 | STRATEGY-001, 002, 004, and 005; STRATEGY-003 is policy-only, not counted as a directional detector |
-| Detectors integrated | 4 | Canonical runtime exact-ID dispatch for 001, 002, 004, and 005 |
-| Detectors tested | 4 | Dedicated detector tests plus runtime integration tests |
-| Detectors passing verification | 4 | All 4 integrated detectors pass positive and negative or insufficient-data coverage; additional applicability branches remain limited |
-| Detector strategies incomplete | 97 | 101 inventory entries minus 4 executable integrated detectors; one of the 97 is DCA (policy-only, not a directional detector) |
+| Detector implementations | 5 | STRATEGY-001, 002, 004, 005, and 006; STRATEGY-003 is policy-only and not counted as a detector |
+| Detectors integrated | 5 | Canonical runtime exact-ID dispatch for 001, 002, 004, 005, and the source-defined 006 grid setup gate |
+| Detectors tested | 5 | Dedicated detector/setup-gate tests plus canonical runtime integration tests |
+| Detectors passing verification | 5 | All 5 integrated implementations pass current positive/setup and negative or insufficient-data coverage |
+| Detector strategies incomplete | 96 | 101 identified minus 5 detector implementations; includes DCA 003, which remains policy-only and is not a directional detector |
 | Policy-only entries | 1 | STRATEGY-003 DCA; no directional detector claim |
 | Requirement reconciliation | 12/12 rows present | Statuses and residual gaps remain requirement-level; no overall acceptance is claimed |
 
@@ -26,7 +26,7 @@ This register records observed evidence, not completion. A row status applies to
 | HPCC-REQ-003 | `core/resources/mcp.ts`; `core/resources/registry.ts` | Runtime-wide inventory and verified external MCP transport are not wired | `tests/mcp-registry.test.ts`, `tests/resources.test.ts` | In-memory inventory contract exists; exhaustive authorized MCP/tool schemas, live health checks, and per-position capabilities are not established. | IMPLEMENTED — NOT INTEGRATED |
 | HPCC-REQ-004 | `core/resources/assets.ts`; `core/resources/registry.ts` | Asset registry is not wired into strategy applicability, risk, or order preparation | `tests/assets.test.ts`, `tests/resources.test.ts` | Registry foundation tests pass; required venue/session/order constraints and complete asset-class enforcement are missing. | IMPLEMENTED — NOT INTEGRATED |
 | HPCC-REQ-005 | `core/resources/brokers.ts`; `core/resources/registry.ts` | Broker index is not wired into account selection, strategy applicability, validation, or routing | `tests/brokers.test.ts`, `tests/resources.test.ts` | Foundational facts and verification states are modeled; authoritative complete broker data and verified live connectivity are absent. | IMPLEMENTED — NOT INTEGRATED |
-| HPCC-REQ-006 | `core/trading/strategies/{adaptive-moving-averages,breakout-continuation,dca,elliott-wave-proxy,fibonacci-retracement}.ts`; `core/trading/strategies/catalog.ts`; source denominator `docs/HPCC-STRATEGY-PARITY.csv` | `core/application/runtime.ts` dispatches exact IDs 001, 002, 004, and 005 after position/jurisdiction/capability checks; DCA 003 remains policy-only | Dedicated detector tests for 001, 002, 004, 005; `tests/dca.test.ts`; `tests/application-strategy-integration.test.ts`; `tests/strategy-catalog.test.ts` | 4 of 101 inventory entries have executable integrated detectors; 4/4 pass current detector and integration tests. STRATEGY-004 mirrors source's heuristic five-swing proxy and explicitly tags unvalidated. STRATEGY-005 implements the source's 60-close high/low 38.2%, 50%, 61.8% levels, 2% proximity rule, direction from close vs 20 bars prior, ATR(14) stop 1.1x and target 2x. Both preserve unverified asset applicability; no profitability claim. Remaining 97 entries are incomplete for the detector requirement, including one policy-only DCA entry. | INTEGRATED — NOT VERIFIED |
+| HPCC-REQ-006 | `core/trading/strategies/{adaptive-moving-averages,breakout-continuation,dca,elliott-wave-proxy,fibonacci-retracement,grid-trading}.ts`; `core/trading/strategies/catalog.ts`; source denominator `docs/HPCC-STRATEGY-PARITY.csv` | `core/application/runtime.ts` dispatches exact IDs 001, 002, 004, 005, and 006 after position/jurisdiction/capability checks; DCA 003 remains policy-only | Dedicated detector/setup-gate tests for 001, 002, 004, 005, 006; `tests/dca.test.ts`; `tests/application-strategy-integration.test.ts`; `tests/strategy-catalog.test.ts` | Five of 101 inventory entries have executable integrated detectors/setup gate; 5/5 pass focused/full tests. STRATEGY-004 is explicitly heuristic/unvalidated. STRATEGY-005 implements source 60-close retracement levels, 2% proximity rule, 20-bar direction, and ATR levels. STRATEGY-006 faithfully reports ranging setup but returns `NO_SIGNAL` pending a dedicated grid execution manager; no grid orders are prepared. Asset applicability remains unverified, with no profitability claims. Remaining 96 entries incomplete for detector requirement, including policy-only DCA. | INTEGRATED — NOT VERIFIED |
 | HPCC-REQ-007 | `core/trading/lifecycle.ts`; `core/application/runtime.ts` | Existing lifecycle is not composed into a canonical autonomous account/market scheduler | `tests/trading-lifecycle.test.ts` | Only deterministic simulated lifecycle exists. No live account adapter, autonomous scan loop, multi-account execution, reconciliation, or recovery integration. | IMPLEMENTED — NOT INTEGRATED |
 | HPCC-REQ-008 | No canonical complete SOP runtime inventory located in the implemented code paths | Not integrated | No complete SOP-coverage verification performed | Comprehensive action coverage and machine-resolved SOP data are absent. | NOT IMPLEMENTED |
 | HPCC-REQ-009 | No canonical executable SOP workflow engine implemented | Not integrated | No workflow acceptance test executed for all operational actions | Includes owner purchase/sale priority workflows and bypass prevention; neither implemented. | NOT IMPLEMENTED |
@@ -41,7 +41,7 @@ This register records observed evidence, not completion. A row status applies to
 
 ## Verified test commands
 
-At this implementation snapshot: `npm run typecheck` — passed; `npm test` — 82/82 passed; `npm run test:python` — 3/3 passed; `uv run hpcc --check --config .verification-config.json` — READY with strategy counts 101 total, 4 integrated, 1 policy-only, and 96 not implemented. Temporary verification configuration was created and removed within HPCC. `git diff --check` — passed. No fresh-clone or PostgreSQL-backed restart recovery test was run in this cycle.
+At this implementation snapshot: `npm run typecheck` — passed; `npm test` — 86/86 passed; `npm run test:python` — 3/3 passed; `uv run hpcc --check --config .verification-config.json` — READY with strategy counts 101 total, 5 integrated, 1 policy-only, and 95 not implemented. Temporary verification configuration was created and removed within HPCC. `git diff --check` — passed. No fresh-clone or PostgreSQL-backed restart recovery test was run in this cycle.
 
 ## Known limitations
 
