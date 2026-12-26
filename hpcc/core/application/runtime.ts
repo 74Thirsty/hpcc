@@ -2,6 +2,7 @@ import { compileContext, type ContextAssignment, type ContextSourceDefinition, t
 import { validateOrganizationGraph, type OrganizationGraph } from '../organization/registry.ts';
 import { parseRuntimeConfig } from './config.ts';
 import type { StateRecord, StateWrite } from '../persistence/state-store.ts';
+import { detectAdaptiveMovingAverages, type AdaptiveInput, type AdaptiveResult } from '../trading/strategies/adaptive-moving-averages.ts';
 
 export interface RuntimeStateStore {
   save(record: StateWrite<unknown>, expectedVersion: number | null): Promise<StateRecord<unknown>>;
@@ -18,6 +19,7 @@ export interface HpccRuntimeOptions {
 export interface HpccRuntime {
   health(): { status: 'READY'; organizationId: string; positions: number; contextSources: number };
   compileAssignment(assignment: ContextAssignment): CompiledContext;
+  evaluateStrategy(positionId: string, jurisdiction: string, strategyId: string, input: AdaptiveInput): AdaptiveResult;
   compileAndPersistAssignment(assignment: ContextAssignment): Promise<{ context: CompiledContext; record: StateRecord<unknown> }>;
 }
 
@@ -48,6 +50,18 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
         throw new Error(`assignment jurisdiction is not granted to position ${position.id}`);
       }
       return compileContext(options.contextSources, assignment, options.countTokens);
+    },
+    evaluateStrategy(positionId, jurisdiction, strategyId, input) {
+      const position = positions.get(positionId);
+      if (!position) throw new Error(`unknown position id: ${positionId}`);
+      if (!position.jurisdiction.includes(jurisdiction)) {
+        throw new Error(`strategy evaluation jurisdiction is not granted to position ${position.id}`);
+      }
+      if (!position.capabilities.includes('strategy:evaluate')) {
+        throw new Error(`position ${position.id} lacks strategy:evaluate capability`);
+      }
+      if (strategyId !== 'adv_adaptive_moving_averages') throw new Error(`unknown or unimplemented strategy: ${strategyId}`);
+      return detectAdaptiveMovingAverages(input);
     },
     async compileAndPersistAssignment(assignment) {
       if (!options.stateStore) throw new Error('durable state store is not configured');
