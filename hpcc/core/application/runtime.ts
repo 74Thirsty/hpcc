@@ -5,6 +5,7 @@ import type { StateRecord, StateWrite } from '../persistence/state-store.ts';
 import { detectAdaptiveMovingAverages, type AdaptiveInput, type AdaptiveResult } from '../trading/strategies/adaptive-moving-averages.ts';
 import { detectBreakoutContinuation, type BreakoutInput, type BreakoutResult } from '../trading/strategies/breakout-continuation.ts';
 import { detectDca, type DcaInput, type DcaResult } from '../trading/strategies/dca.ts';
+import { getStrategyDefinition, listStrategyDefinitions } from '../trading/strategies/catalog.ts';
 
 export interface RuntimeStateStore {
   save(record: StateWrite<unknown>, expectedVersion: number | null): Promise<StateRecord<unknown>>;
@@ -19,7 +20,7 @@ export interface HpccRuntimeOptions {
 }
 
 export interface HpccRuntime {
-  health(): { status: 'READY'; organizationId: string; positions: number; contextSources: number };
+  health(): { status: 'READY'; organizationId: string; positions: number; contextSources: number; strategyCatalog: { total: number; integrated: number; policyOnly: number; notImplemented: number } };
   compileAssignment(assignment: ContextAssignment): CompiledContext;
   evaluateStrategy(positionId: string, jurisdiction: string, strategyId: string, input: AdaptiveInput | BreakoutInput | DcaInput): AdaptiveResult | BreakoutResult | DcaResult;
   compileAndPersistAssignment(assignment: ContextAssignment): Promise<{ context: CompiledContext; record: StateRecord<unknown> }>;
@@ -36,6 +37,13 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
     throw new Error('runtime context sources and token counter are required');
   }
   const positions = new Map(options.organization.positions.map((position) => [position.id, position]));
+  const catalog = listStrategyDefinitions();
+  const strategyCatalog = {
+    total: catalog.length,
+    integrated: catalog.filter((entry) => entry.status === 'INTEGRATED').length,
+    policyOnly: catalog.filter((entry) => entry.status === 'POLICY_ONLY').length,
+    notImplemented: catalog.filter((entry) => entry.status === 'NOT_IMPLEMENTED').length,
+  };
   return {
     health() {
       return {
@@ -43,6 +51,7 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
         organizationId: options.organization.organizationId,
         positions: options.organization.positions.length,
         contextSources: options.contextSources.length,
+        strategyCatalog,
       };
     },
     compileAssignment(assignment) {
@@ -62,6 +71,9 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
       if (!position.capabilities.includes('strategy:evaluate')) {
         throw new Error(`position ${position.id} lacks strategy:evaluate capability`);
       }
+      const definition = getStrategyDefinition(strategyId);
+      if (!definition) throw new Error(`unknown strategy: ${strategyId}`);
+      if (definition.status === 'NOT_IMPLEMENTED') throw new Error(`strategy is not implemented: ${strategyId}`);
       if (strategyId === 'adv_adaptive_moving_averages') {
         return detectAdaptiveMovingAverages(input as AdaptiveInput);
       }

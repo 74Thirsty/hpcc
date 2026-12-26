@@ -29,6 +29,14 @@ function runtime() {
   return createHpccRuntime({ organization, contextSources: sources, countTokens: (text) => text.length });
 }
 
+test('canonical runtime exposes strategy catalog coverage without counting placeholders as implemented', () => {
+  const coverage = runtime().health().strategyCatalog;
+  assert.equal(coverage.total, 101);
+  assert.equal(coverage.integrated, 2);
+  assert.equal(coverage.policyOnly, 1);
+  assert.equal(coverage.notImplemented, 98);
+});
+
 test('canonical runtime dispatches strategy 001 only through the position jurisdiction', () => {
   const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'adv_adaptive_moving_averages', adaptiveInput);
   assert.equal(result.status, 'SIGNAL');
@@ -51,5 +59,5 @@ test('canonical runtime denies strategy dispatch outside the position jurisdicti
 });
 
 test('canonical runtime denies an unknown strategy id rather than applying a generic detector', () => {
-  assert.throws(() => runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'not-registered', adaptiveInput), /unknown or unimplemented strategy/i);
+  assert.throws(() => runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'not-registered', adaptiveInput), /unknown strategy/i);
 });
