@@ -5,6 +5,8 @@ import type { StateRecord, StateWrite } from '../persistence/state-store.ts';
 import { detectAdaptiveMovingAverages, type AdaptiveInput, type AdaptiveResult } from '../trading/strategies/adaptive-moving-averages.ts';
 import { detectBreakoutContinuation, type BreakoutInput, type BreakoutResult } from '../trading/strategies/breakout-continuation.ts';
 import { detectDca, type DcaInput, type DcaResult } from '../trading/strategies/dca.ts';
+import { detectElliottWaveProxy, type ElliottWaveInput, type ElliottWaveResult } from '../trading/strategies/elliott-wave-proxy.ts';
+import { detectFibonacciRetracement, type FibonacciInput, type FibonacciResult } from '../trading/strategies/fibonacci-retracement.ts';
 import { getStrategyDefinition, listStrategyDefinitions } from '../trading/strategies/catalog.ts';
 
 export interface RuntimeStateStore {
@@ -22,7 +24,7 @@ export interface HpccRuntimeOptions {
 export interface HpccRuntime {
   health(): { status: 'READY'; organizationId: string; positions: number; contextSources: number; strategyCatalog: { total: number; integrated: number; policyOnly: number; notImplemented: number } };
   compileAssignment(assignment: ContextAssignment): CompiledContext;
-  evaluateStrategy(positionId: string, jurisdiction: string, strategyId: string, input: AdaptiveInput | BreakoutInput | DcaInput): AdaptiveResult | BreakoutResult | DcaResult;
+  evaluateStrategy(positionId: string, jurisdiction: string, strategyId: string, input: AdaptiveInput | BreakoutInput | DcaInput | ElliottWaveInput | FibonacciInput): AdaptiveResult | BreakoutResult | DcaResult | ElliottWaveResult | FibonacciResult;
   compileAndPersistAssignment(assignment: ContextAssignment): Promise<{ context: CompiledContext; record: StateRecord<unknown> }>;
 }
 
@@ -81,6 +83,8 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
         return detectBreakoutContinuation(input as BreakoutInput);
       }
       if (strategyId === 'adv_dca') return detectDca(input as DcaInput);
+      if (strategyId === 'adv_elliott_wave_analysis') return detectElliottWaveProxy(input as ElliottWaveInput);
+      if (strategyId === 'adv_fibonacci_retracement') return detectFibonacciRetracement(input as FibonacciInput);
       throw new Error(`unknown or unimplemented strategy: ${strategyId}`);
     },
     async compileAndPersistAssignment(assignment) {

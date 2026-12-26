@@ -4,6 +4,8 @@ import { createHpccRuntime } from '../core/application/runtime.ts';
 import type { BreakoutInput } from '../core/trading/strategies/breakout-continuation.ts';
 import type { AdaptiveInput } from '../core/trading/strategies/adaptive-moving-averages.ts';
 import type { DcaInput } from '../core/trading/strategies/dca.ts';
+import type { ElliottWaveInput } from '../core/trading/strategies/elliott-wave-proxy.ts';
+import type { FibonacciInput } from '../core/trading/strategies/fibonacci-retracement.ts';
 
 const organization = {
   organizationId: 'stratagem',
@@ -25,6 +27,20 @@ const dcaInput: DcaInput = {
   bars: Array.from({ length: 10 }, (_, i) => ({ timestamp: i, high: 101, low: 99, close: 100, volume: 10 })),
   quote: { bid: 99.9, ask: 100.1, observedAt: Date.now(), maxAge: 60_000 },
 };
+const elliottWaveInput: ElliottWaveInput = {
+  instrument: 'TEST', timeframe: '1d',
+  bars: Array.from({ length: 120 }, (_, i) => {
+    const close = [100, 102, 104, 101, 99, 101, 105, 102, 98, 101, 106, 103][i % 12];
+    return { timestamp: i, high: close + 1, low: close - 1, close, volume: 100 };
+  }),
+  quote: { bid: 101.9, ask: 102.1, observedAt: Date.now(), maxAge: 60_000 },
+};
+const fibonacciInput: FibonacciInput = {
+  instrument: 'TEST', timeframe: '1d',
+  bars: [...Array(20).fill(100), 91, ...Array(18).fill(100), 109, ...Array.from({ length: 10 }, (_, i) => 100 + i * 0.25), ...Array(10).fill(102.4)]
+    .map((close, i) => ({ timestamp: i, high: close + 1, low: close - 1, close, volume: 100 })),
+  quote: { bid: 102.3, ask: 102.5, observedAt: Date.now(), maxAge: 60_000 },
+};
 function runtime() {
   return createHpccRuntime({ organization, contextSources: sources, countTokens: (text) => text.length });
 }
@@ -32,9 +48,9 @@ function runtime() {
 test('canonical runtime exposes strategy catalog coverage without counting placeholders as implemented', () => {
   const coverage = runtime().health().strategyCatalog;
   assert.equal(coverage.total, 101);
-  assert.equal(coverage.integrated, 2);
+  assert.equal(coverage.integrated, 4);
   assert.equal(coverage.policyOnly, 1);
-  assert.equal(coverage.notImplemented, 98);
+  assert.equal(coverage.notImplemented, 96);
 });
 
 test('canonical runtime dispatches strategy 001 only through the position jurisdiction', () => {
@@ -46,6 +62,17 @@ test('canonical runtime dispatches strategy 002 only through the position jurisd
   const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'adv_breakout_continuation', breakoutInput);
   assert.equal(result.status, 'SIGNAL');
   assert.equal(result.strategyId, 'adv_breakout_continuation');
+});
+
+test('canonical runtime dispatches strategy 004 only through the position jurisdiction', () => {
+  const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'adv_elliott_wave_analysis', elliottWaveInput);
+  assert.equal(result.status, 'SIGNAL');
+  assert.equal(result.strategyId, 'adv_elliott_wave_analysis');
+});
+test('canonical runtime dispatches strategy 005 through the position jurisdiction', () => {
+  const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'adv_fibonacci_retracement', fibonacciInput);
+  assert.equal(result.status, 'SIGNAL');
+  assert.equal(result.strategyId, 'adv_fibonacci_retracement');
 });
 
 test('canonical runtime dispatches strategy 003 as a non-directional policy result', () => {
