@@ -3,6 +3,8 @@ import { validateOrganizationGraph, type OrganizationGraph } from '../organizati
 import { parseRuntimeConfig } from './config.ts';
 import type { StateRecord, StateWrite } from '../persistence/state-store.ts';
 import { detectAdaptiveMovingAverages, type AdaptiveInput, type AdaptiveResult } from '../trading/strategies/adaptive-moving-averages.ts';
+import { detectBreakoutContinuation, type BreakoutInput, type BreakoutResult } from '../trading/strategies/breakout-continuation.ts';
+import { detectDca, type DcaInput, type DcaResult } from '../trading/strategies/dca.ts';
 
 export interface RuntimeStateStore {
   save(record: StateWrite<unknown>, expectedVersion: number | null): Promise<StateRecord<unknown>>;
@@ -19,7 +21,7 @@ export interface HpccRuntimeOptions {
 export interface HpccRuntime {
   health(): { status: 'READY'; organizationId: string; positions: number; contextSources: number };
   compileAssignment(assignment: ContextAssignment): CompiledContext;
-  evaluateStrategy(positionId: string, jurisdiction: string, strategyId: string, input: AdaptiveInput): AdaptiveResult;
+  evaluateStrategy(positionId: string, jurisdiction: string, strategyId: string, input: AdaptiveInput | BreakoutInput | DcaInput): AdaptiveResult | BreakoutResult | DcaResult;
   compileAndPersistAssignment(assignment: ContextAssignment): Promise<{ context: CompiledContext; record: StateRecord<unknown> }>;
 }
 
@@ -60,8 +62,14 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
       if (!position.capabilities.includes('strategy:evaluate')) {
         throw new Error(`position ${position.id} lacks strategy:evaluate capability`);
       }
-      if (strategyId !== 'adv_adaptive_moving_averages') throw new Error(`unknown or unimplemented strategy: ${strategyId}`);
-      return detectAdaptiveMovingAverages(input);
+      if (strategyId === 'adv_adaptive_moving_averages') {
+        return detectAdaptiveMovingAverages(input as AdaptiveInput);
+      }
+      if (strategyId === 'adv_breakout_continuation') {
+        return detectBreakoutContinuation(input as BreakoutInput);
+      }
+      if (strategyId === 'adv_dca') return detectDca(input as DcaInput);
+      throw new Error(`unknown or unimplemented strategy: ${strategyId}`);
     },
     async compileAndPersistAssignment(assignment) {
       if (!options.stateStore) throw new Error('durable state store is not configured');

@@ -1,40 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHpccRuntime } from '../core/application/runtime.ts';
-import type { AdaptiveInput, AdaptiveResult } from '../core/trading/strategies/adaptive-moving-averages.ts';
+import type { BreakoutInput } from '../core/trading/strategies/breakout-continuation.ts';
+import type { AdaptiveInput } from '../core/trading/strategies/adaptive-moving-averages.ts';
+import type { DcaInput } from '../core/trading/strategies/dca.ts';
 
 const organization = {
   organizationId: 'stratagem',
   positions: [{ id: 'strategy-engineer', departmentId: 'engineering', parentPositionId: null, jurisdiction: ['trading:research'], capabilities: ['strategy:evaluate'] }],
 };
-const input: AdaptiveInput = {
+const sources = [{ id: 'rules', version: '1', layer: 0, authority: 'APPROVED' as const, required: true, text: 'No authority bypass.', positionIds: [], jurisdictions: [] }];
+const adaptiveInput: AdaptiveInput = {
   instrument: 'TEST', timeframe: '1d',
   bars: Array.from({ length: 60 }, (_, i) => ({ timestamp: i, high: 101 + i, low: 99 + i, close: 100 + i, volume: 100 })),
   quote: { bid: 159, ask: 159.2, observedAt: Date.now(), maxAge: 60_000 },
 };
+const breakoutInput: BreakoutInput = {
+  instrument: 'TEST', timeframe: '1d',
+  bars: [...Array(55).fill(100), 101.2, 101.3, 101.2, 101.3, 101.5].map((close, i) => ({ timestamp: i, high: close + 1, low: close - 1, close, volume: 100 })),
+  quote: { bid: 101.4, ask: 101.6, observedAt: Date.now(), maxAge: 60_000 },
+};
+const dcaInput: DcaInput = {
+  instrument: 'TEST', timeframe: '1d',
+  bars: Array.from({ length: 10 }, (_, i) => ({ timestamp: i, high: 101, low: 99, close: 100, volume: 10 })),
+  quote: { bid: 99.9, ask: 100.1, observedAt: Date.now(), maxAge: 60_000 },
+};
+function runtime() {
+  return createHpccRuntime({ organization, contextSources: sources, countTokens: (text) => text.length });
+}
 
-test('canonical runtime dispatches the verified strategy detector by its stable identifier', () => {
-  const runtime = createHpccRuntime({
-    organization,
-    contextSources: [{ id: 'rules', version: '1', layer: 0, authority: 'APPROVED', required: true, text: 'No authority bypass.', positionIds: [], jurisdictions: [] }],
-    countTokens: (text) => text.length,
-  });
-  const runtimeWithStrategy = runtime as unknown as {
-    evaluateStrategy: (positionId: string, jurisdiction: string, strategyId: string, input: AdaptiveInput) => AdaptiveResult;
-  };
-  const result = runtimeWithStrategy.evaluateStrategy('strategy-engineer', 'trading:research', 'adv_adaptive_moving_averages', input);
+test('canonical runtime dispatches strategy 001 only through the position jurisdiction', () => {
+  const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'adv_adaptive_moving_averages', adaptiveInput);
   assert.equal(result.status, 'SIGNAL');
-  assert.equal(result.strategyId, 'adv_adaptive_moving_averages');
+});
+
+test('canonical runtime dispatches strategy 002 only through the position jurisdiction', () => {
+  const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'adv_breakout_continuation', breakoutInput);
+  assert.equal(result.status, 'SIGNAL');
+  assert.equal(result.strategyId, 'adv_breakout_continuation');
+});
+
+test('canonical runtime dispatches strategy 003 as a non-directional policy result', () => {
+  const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'adv_dca', dcaInput);
+  assert.equal(result.status, 'NO_SIGNAL');
+  assert.equal(result.strategyId, 'adv_dca');
 });
 
 test('canonical runtime denies strategy dispatch outside the position jurisdiction', () => {
-  const runtime = createHpccRuntime({
-    organization,
-    contextSources: [{ id: 'rules', version: '1', layer: 0, authority: 'APPROVED', required: true, text: 'No authority bypass.', positionIds: [], jurisdictions: [] }],
-    countTokens: (text) => text.length,
-  });
-  const runtimeWithStrategy = runtime as unknown as {
-    evaluateStrategy: (positionId: string, jurisdiction: string, strategyId: string, input: AdaptiveInput) => AdaptiveResult;
-  };
-  assert.throws(() => runtimeWithStrategy.evaluateStrategy('strategy-engineer', 'trading:live', 'adv_adaptive_moving_averages', input), /jurisdiction/i);
+  assert.throws(() => runtime().evaluateStrategy('strategy-engineer', 'trading:live', 'adv_adaptive_moving_averages', adaptiveInput), /jurisdiction/i);
+});
+
+test('canonical runtime denies an unknown strategy id rather than applying a generic detector', () => {
+  assert.throws(() => runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'not-registered', adaptiveInput), /unknown or unimplemented strategy/i);
 });
