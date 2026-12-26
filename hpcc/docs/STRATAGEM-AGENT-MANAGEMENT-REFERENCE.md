@@ -1,0 +1,25 @@
+# Stratagem Agent-Management Reference (Read-Only Synthesis)
+
+**Purpose:** Capture transferable agent-management patterns observed in the existing Stratagem Trader implementation for HPCC design. This is a reference synthesis, not a migration specification. Stratagem Trader remains an independent system; its files, identities, policies, operational state, accounts, and credentials are not changed or accessed by this work.
+
+## Verified implementation observations
+
+| Pattern | Evidence in Stratagem Trader | HPCC takeaway |
+|---|---|---|
+| Explicit organizational authority domains | `agents/AUTHORITY-PERMISSION-MATRIX.md:16-40` defines separate Construction and Operational domains. `agents/UNIVERSAL-RUNTIME-RULES.md:21-44,68-84` says role declarations, handoffs, and tool exposure do not grant authority. | Model authority explicitly; do not infer permission from hierarchy, role labels, messages, or available tools. Keep HPCC's model domain-neutral. |
+| Scoped assignment/delegation envelope | `agent/scripts/overlord.mjs:18-41` assigns role-specific capabilities and avoids inheriting privileged parent capabilities. `:43-75` records session, agent, objective, scope, deliverable, role, permitted capabilities, governance references, inputs, sources, completion criteria, and escalation. | Bind each assignment to explicit scope and evidence requirements. Calculate child authority independently from an approved grant, never by copying the delegator's authority. |
+| Planning separated from execution | `overlord.mjs:100-120` returns plans without permissions; `:123-155` distinguishes evaluation from execution and requires a separate execution step. | Keep planning, assignment, authorization, and execution as distinct state transitions. A plan or delegation cannot itself authorize a side effect. |
+| Lifecycle vocabulary and state history | `overlord.mjs:14-16,78-98` tracks assignment instances and transitions in a process-local `Map`. `docs/WORKING-STATE-LOG.md:197-204` records that the implementation is in-process and Temporal dispatch was unavailable. | Reuse the explicit lifecycle concept, not the storage assumption. This reference demonstrates neither durable coordination nor independent OS-worker execution. HPCC persistence must be separately designed and verified. |
+| Derived registry versus authority | `agent/scripts/architecture_registry.mjs:1-7` describes a read layer over source systems. `:26-35,37-81,83-126` derives agent, capability, tool, and workflow views; `:83-103` warns tool discovery does not establish current availability or authorization. `:128-156` validates gaps. | Keep authoritative organization/permission data distinct from derived discovery indexes. Include source provenance, freshness, and validation; discovery is not authorization. |
+| Typed handoffs and traceability | `agents/operations/schemas/OPERATIONAL-HANDOFF.schema.json:4-8,12-43,214-235` versions the handoff contract and defines identities, payload/status/error, and correlation. `agents/construction/COMMUNICATION-INTERFACES.md:95-103` describes assignment revision, dependencies, authority window, evidence, acceptance, and review. | Define a versioned, domain-neutral handoff envelope with correlation/parent IDs, sender/receiver, status, errors, and acceptance evidence. Keep business payload schemas organization-owned. |
+| Limits of declared or partial enforcement | `overlord.mjs:157-167` describes a limited handoff validator, not full JSON-Schema validation; `docs/WORKING-STATE-LOG.md:183-195` records the limitation. | Distinguish governance text, derived metadata, runtime checks, and independently verified enforcement. Report uncovered validation explicitly. |
+
+## Application to the HPCC pilot
+
+The pilot should adapt the concepts—explicit scoped assignments, non-inherited authority, separation of plan and execution, traceable handoffs, and explicit lifecycle transitions—through HPCC-owned, provider-neutral contracts. Do not import Stratagem roles, trading-specific fields, policies, or registry structures. A discovered capability must remain distinct from an authorized capability.
+
+The pilot's explicit read-only capability catalog is deliberately a small local test boundary, not a production organization registry. Its secret-root check is also a local boundary contract; trusted deployment configuration, SOPS/age identity and delivery, race-resistant filesystem handling, and production authorization remain unverified. Neither the existing Overlord in-memory lifecycle store nor the pilot's local journal establishes production durability or multi-process safety.
+
+## Scope and confidence
+
+This synthesis is based on read-only source inspection and delegated review. No Stratagem Trader or TECH-SITE files were modified; no Trader code was executed; and no credentials, brokerage tools, accounts, or production services were accessed. The cited source references establish the described code/documentation patterns only, not live deployment behavior or full operational readiness.
