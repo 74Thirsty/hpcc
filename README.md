@@ -575,3 +575,430 @@ HPCC is being developed as an independent architectural technology for governed,
 Hierarchical Progressive Context Compilation
 
 Intelligence organized. Context optimized. Execution governed.
+
+The HPCC repository should define not only the software components but also the actual files, schemas, governance documents, registries, tests, and integration contracts.
+
+I would establish the following as our proposed target repository architecture, using TypeScript for the core engine.
+
+1. Complete repository structure
+
+hpcc/
+├── README.md
+├── LICENSE
+├── NOTICE.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── GOVERNANCE.md
+├── SPECIFICATION.md
+├── ROADMAP.md
+├── AGENTS.md
+├── package.json
+├── tsconfig.json
+├── pnpm-workspace.yaml
+├── .gitignore
+├── .env.example
+│
+├── docs/
+│   ├── whitepaper/
+│   │   └── HPCC-001.md
+│   ├── architecture/
+│   │   ├── OVERVIEW.md
+│   │   ├── CONTEXT_MODEL.md
+│   │   ├── INHERITANCE.md
+│   │   ├── COMPILATION.md
+│   │   ├── PROGRESSIVE_LOADING.md
+│   │   ├── MEMORY.md
+│   │   ├── DELEGATION.md
+│   │   ├── SECURITY.md
+│   │   └── LIFECYCLE.md
+│   ├── decisions/
+│   │   └── ADR-001.md
+│   └── integration/
+│       ├── HERMES.md
+│       ├── MCP.md
+│       └── STRATAGEM.md
+│
+├── packages/
+│   ├── compiler/
+│   │   ├── package.json
+│   │   └── src/
+│   │       ├── index.ts
+│   │       ├── compiler.ts
+│   │       ├── manifest.ts
+│   │       ├── resolver.ts
+│   │       ├── assembler.ts
+│   │       ├── deduplicator.ts
+│   │       ├── optimizer.ts
+│   │       ├── token-budget.ts
+│   │       ├── dependency-graph.ts
+│   │       ├── provenance.ts
+│   │       └── validator.ts
+│   │
+│   ├── governance/
+│   │   └── src/
+│   │       ├── index.ts
+│   │       ├── authority.ts
+│   │       ├── inheritance.ts
+│   │       ├── policy-resolver.ts
+│   │       ├── conflict-detector.ts
+│   │       ├── rule-validator.ts
+│   │       └── authorization.ts
+│   │
+│   ├── hierarchy/
+│   │   └── src/
+│   │       ├── index.ts
+│   │       ├── organization.ts
+│   │       ├── department.ts
+│   │       ├── agent.ts
+│   │       ├── jurisdiction.ts
+│   │       └── hierarchy-graph.ts
+│   │
+│   ├── retrieval/
+│   │   └── src/
+│   │       ├── index.ts
+│   │       ├── retriever.ts
+│   │       ├── relevance.ts
+│   │       ├── progressive-loader.ts
+│   │       ├── document-loader.ts
+│   │       ├── freshness.ts
+│   │       └── cache.ts
+│   │
+│   ├── memory/
+│   │   └── src/
+│   │       ├── index.ts
+│   │       ├── memory-manager.ts
+│   │       ├── semantic.ts
+│   │       ├── episodic.ts
+│   │       ├── procedural.ts
+│   │       ├── operational.ts
+│   │       ├── checkpoint.ts
+│   │       └── recovery.ts
+│   │
+│   ├── orchestration/
+│   │   └── src/
+│   │       ├── index.ts
+│   │       ├── orchestrator.ts
+│   │       ├── dispatcher.ts
+│   │       ├── scheduler.ts
+│   │       ├── delegation.ts
+│   │       ├── task-manager.ts
+│   │       ├── state-machine.ts
+│   │       ├── escalation.ts
+│   │       └── event-bus.ts
+│   │
+│   ├── registry/
+│   │   └── src/
+│   │       ├── index.ts
+│   │       ├── agent-registry.ts
+│   │       ├── tool-registry.ts
+│   │       ├── skill-registry.ts
+│   │       ├── resource-registry.ts
+│   │       ├── mcp-registry.ts
+│   │       └── model-registry.ts
+│   │
+│   ├── security/
+│   │   └── src/
+│   │       ├── index.ts
+│   │       ├── access-control.ts
+│   │       ├── capability-gate.ts
+│   │       ├── credential-provider.ts
+│   │       ├── trust-boundary.ts
+│   │       └── integrity.ts
+│   │
+│   ├── telemetry/
+│   │   └── src/
+│   │       ├── index.ts
+│   │       ├── audit.ts
+│   │       ├── metrics.ts
+│   │       ├── tracing.ts
+│   │       ├── token-usage.ts
+│   │       └── cost-tracker.ts
+│   │
+│   └── sdk/
+│       └── src/
+│           ├── index.ts
+│           ├── client.ts
+│           ├── types.ts
+│           └── errors.ts
+│
+├── schemas/
+│   ├── organization.schema.json
+│   ├── department.schema.json
+│   ├── agent.schema.json
+│   ├── governance.schema.json
+│   ├── directive.schema.json
+│   ├── manifest.schema.json
+│   ├── context.schema.json
+│   ├── task.schema.json
+│   ├── delegation.schema.json
+│   ├── capability.schema.json
+│   ├── permission.schema.json
+│   ├── resource.schema.json
+│   ├── memory.schema.json
+│   ├── checkpoint.schema.json
+│   ├── event.schema.json
+│   └── audit.schema.json
+│
+├── adapters/
+│   ├── hermes/
+│   │   ├── adapter.ts
+│   │   ├── profile-loader.ts
+│   │   ├── context-injector.ts
+│   │   └── task-dispatcher.ts
+│   ├── mcp/
+│   │   ├── adapter.ts
+│   │   ├── discovery.ts
+│   │   └── authorization.ts
+│   ├── models/
+│   │   ├── adapter.ts
+│   │   ├── openai.ts
+│   │   ├── anthropic.ts
+│   │   └── ollama.ts
+│   └── storage/
+│       ├── adapter.ts
+│       ├── filesystem.ts
+│       ├── postgres.ts
+│       └── supabase.ts
+│
+├── apps/
+│   ├── api/
+│   │   └── src/
+│   │       ├── server.ts
+│   │       ├── routes/
+│   │       ├── middleware/
+│   │       └── services/
+│   ├── cli/
+│   │   └── src/
+│   │       ├── index.ts
+│   │       └── commands/
+│   └── dashboard/
+│       └── src/
+│           ├── pages/
+│           ├── components/
+│           └── services/
+│
+├── database/
+│   ├── schema.sql
+│   ├── migrations/
+│   └── seeds/
+│
+├── benchmarks/
+│   ├── README.md
+│   ├── runner.ts
+│   ├── baseline.ts
+│   ├── scenarios/
+│   ├── fixtures/
+│   └── results/
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── security/
+│   ├── compliance/
+│   ├── regression/
+│   └── end-to-end/
+│
+├── examples/
+│   ├── single-agent/
+│   ├── multi-agent/
+│   ├── enterprise/
+│   └── progressive-context/
+│
+└── scripts/
+    ├── build.sh
+    ├── test.sh
+    ├── benchmark.sh
+    └── validate.sh
+
+2. The most important files
+
+These are the files that would distinguish HPCC from an ordinary agent orchestration framework.
+
+File	Responsibility
+compiler.ts	Central context compilation engine
+inheritance.ts	Resolves hierarchical context inheritance
+progressive-loader.ts	Retrieves additional context when required
+dependency-graph.ts	Maps relationships between context resources
+token-budget.ts	Manages finite context capacity
+optimizer.ts	Optimizes context without sacrificing mandatory information
+deduplicator.ts	Eliminates redundant information
+policy-resolver.ts	Determines applicable governance
+conflict-detector.ts	Detects contradictory instructions
+provenance.ts	Preserves authoritative source relationships
+capability-gate.ts	Enforces execution permissions
+checkpoint.ts	Preserves operational continuity
+delegation.ts	Transfers authorized assignments between agents
+validator.ts	Validates compiled context before use
+
+3. Stratagem’s organizational files
+
+The HPCC engine should remain independent of Stratagem’s actual organizational configuration.
+
+A separate private deployment repository, provisionally named stratagem-organization, could contain:
+
+stratagem-organization/
+├── ORGANIZATION.yaml
+├── GOVERNANCE.md
+├── RESTRICTIONS.md
+├── RULES.md
+├── OWNER.md
+│
+├── config/
+│   ├── hpcc.yaml
+│   ├── providers.yaml
+│   ├── storage.yaml
+│   └── routing.yaml
+│
+├── registry/
+│   ├── agents.yaml
+│   ├── departments.yaml
+│   ├── tools.yaml
+│   ├── skills.yaml
+│   ├── mcp.yaml
+│   ├── resources.yaml
+│   └── models.yaml
+│
+├── departments/
+│   ├── executive/
+│   ├── engineering/
+│   ├── trading/
+│   ├── finance/
+│   ├── legal/
+│   ├── cybersecurity/
+│   ├── publishing/
+│   └── gaming/
+│
+├── knowledge/
+├── directives/
+├── manifests/
+└── integrations/
+    ├── hermes.yaml
+    ├── discord.yaml
+    └── stratagem-trader.yaml
+
+Every department would follow a consistent organizational contract:
+
+department/
+├── DEPARTMENT.yaml
+├── GOVERNANCE.md
+├── JURISDICTION.md
+├── MANIFEST.yaml
+├── agents/
+│   └── agent-name/
+│       ├── SOUL.md
+│       ├── AGENT.yaml
+│       ├── MANIFEST.yaml
+│       └── PERMISSIONS.yaml
+├── knowledge/
+└── resources/
+
+Approved SOPs would remain specific to agentic trading under our existing governance.
+
+4. The HPCC context manifest
+
+This is potentially one of the most important concepts in the entire project.
+
+Instead of loading hundreds of documents into an agent, HPCC resolves a manifest describing its context requirements.
+
+version: 1
+agent: ARCHITECT-001
+inheritance:
+  - organization
+  - engineering
+context:
+  mandatory:
+    - governance
+    - restrictions
+    - identity
+    - jurisdiction
+    - assignment
+    - permissions
+  progressive:
+    - knowledge
+    - procedures
+    - tools
+    - skills
+    - historical_evidence
+compilation:
+  deduplicate: true
+  preserve_governance: true
+  verify_provenance: true
+  resolve_dependencies: true
+  detect_conflicts: true
+failure:
+  unresolved_authority: halt
+  missing_mandatory_context: halt
+  conflicting_governance: escalate
+  unauthorized_action: deny
+
+5. Database architecture
+
+The persistent database would support the following logical entities:
+
+Table	Purpose
+organizations	Organizational tenants
+departments	Organizational divisions
+agents	Agent identities
+hierarchy_edges	Organizational relationships
+policies	Governance definitions
+policy_versions	Governance version history
+directives	Authorized instructions
+resources	Knowledge references
+resource_versions	Source integrity and versioning
+capabilities	Available tools and skills
+permissions	Authorization assignments
+tasks	Operational assignments
+delegations	Assignment transfers
+context_manifests	Context requirements
+context_compilations	Compiled context records
+memories	Persistent knowledge
+checkpoints	Recoverable execution state
+events	Operational events
+audit_logs	Accountability
+token_usage	Context consumption
+benchmark_runs	Experimental results
+
+Supabase/PostgreSQL is a reasonable candidate, but HPCC itself should remain storage-independent.
+
+6. How the repositories relate
+
+                    HPCC
+           Reusable technology engine
+                       │
+                       ▼
+          STRATAGEM ORGANIZATION
+       Governance, agents, configuration
+                       │
+                       ▼
+                    HERMES
+              Agent execution runtime
+                       │
+          ┌────────────┼────────────┐
+          ▼            ▼            ▼
+       Trading     Engineering     Legal
+          │
+          ▼
+   STRATAGEM TRADER
+
+7. What we actually build first
+
+We should not create hundreds of empty files simply to make the repository appear complete. That would recreate the organizational clutter we have been trying to eliminate.
+
+The initial implementation should prioritize:
+
+* Authoritative specification and white paper.
+* Context and governance schemas.
+* Hierarchical inheritance resolver.
+* Context compiler.
+* Progressive context loader.
+* Governance and authorization validation.
+* Token accounting.
+* Benchmark harness.
+* Hermes integration adapter.
+
+Everything else should be introduced when it has a defined operational responsibility, implementation, and verification test.
+
+The competitive centerpiece is the context compiler. If we can demonstrate that it consistently delivers equivalent or superior task performance while consuming substantially fewer tokens, we have a measurable technological advantage.
+
+Design decisions and limitations: TypeScript, the monorepo structure, database entities, and separate organizational repository are my proposals, not yet approved specifications. The existing SHCA implementation has not been inspected for this design. No repositories or files have been created, no existing components have been modified, and no GitHub workflows are proposed.
