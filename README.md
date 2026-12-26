@@ -1,5 +1,7 @@
 HPCC
 
+[![DD92B137-6E44-4095-934F-88C645E4FA4E.png](https://i.postimg.cc/qMPn7LkX/DD92B137-6E44-4095-934F-88C645E4FA4E.png)](https://postimg.cc/GHj97vTH)
+
 Hierarchical Progressive Context Compilation
 
 Developed by Stratagem Engineering
