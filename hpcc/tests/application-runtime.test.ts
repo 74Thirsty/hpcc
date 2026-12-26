@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHpccRuntime } from '../core/application/runtime.ts';
+import { createHpccRuntime, createHpccRuntimeFromConfig } from '../core/application/runtime.ts';
 
 const organization = {
   organizationId: 'stratagem',
@@ -37,4 +37,9 @@ test('runtime rejects assignment jurisdiction not granted to the registered posi
 test('runtime refuses to initialize an invalid organization graph', () => {
   const invalid = { ...organization, positions: [...organization.positions, { ...organization.positions[1] }] };
   assert.throws(() => createHpccRuntime({ organization: invalid, contextSources: sources, countTokens: tokenCount }), /invalid organization/i);
+});
+
+test('runtime bootstraps from a validated configuration envelope', () => {
+  const runtime = createHpccRuntimeFromConfig({ tenantId: 'stratagem', organization, contextSources: sources }, tokenCount);
+  assert.equal(runtime.health().organizationId, 'stratagem');
 });

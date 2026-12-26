@@ -1,5 +1,6 @@
 import { compileContext, type ContextAssignment, type ContextSourceDefinition, type CompiledContext, type TokenCounter } from '../context/compiler.ts';
 import { validateOrganizationGraph, type OrganizationGraph } from '../organization/registry.ts';
+import { parseRuntimeConfig } from './config.ts';
 
 export interface HpccRuntimeOptions {
   organization: OrganizationGraph;
@@ -39,4 +40,13 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
       return compileContext(options.contextSources, assignment, options.countTokens);
     },
   };
+}
+
+export function createHpccRuntimeFromConfig(value: unknown, countTokens: TokenCounter): HpccRuntime {
+  const config = parseRuntimeConfig(value);
+  return createHpccRuntime({
+    organization: config.organization,
+    contextSources: config.contextSources,
+    countTokens,
+  });
 }
