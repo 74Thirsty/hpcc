@@ -28,7 +28,8 @@ function runCli(contents: unknown) {
 test('CLI initializes the canonical runtime from a valid local configuration', () => {
   const result = runCli(config);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /"status":"READY"/);
+  assert.match(result.stdout, /"status":"DEGRADED"/);
+  assert.match(result.stdout, /"tradingReady":false/);
   assert.doesNotMatch(result.stdout, /Owner restrictions apply/);
 });
 

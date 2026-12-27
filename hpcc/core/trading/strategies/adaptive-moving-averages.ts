@@ -1,3 +1,4 @@
+import { averageTrueRange } from '../indicators.ts';
 import type { MarketBar, Quote } from './vwap-reclaim.ts';
 
 export interface AdaptiveInput {
@@ -54,18 +55,6 @@ function kama(values: readonly number[], erPeriod = 10, fast = 2, slow = 30): Ar
   return result;
 }
 
-function atr14(bars: readonly MarketBar[]): number | null {
-  if (bars.length < 15) return null;
-  const ranges: number[] = [];
-  for (let index = 1; index < bars.length; index += 1) {
-    const current = bars[index];
-    const previousClose = bars[index - 1].close;
-    ranges.push(Math.max(current.high - current.low, Math.abs(current.high - previousClose), Math.abs(current.low - previousClose)));
-  }
-  const recent = ranges.slice(-14);
-  return recent.length === 14 ? recent.reduce((sum, value) => sum + value, 0) / 14 : null;
-}
-
 /** Source-defined STRATEGY-001 technical detector. Signals are not risk or execution approval. */
 export function detectAdaptiveMovingAverages(input: AdaptiveInput, now = Date.now()): AdaptiveResult {
   if (!input || typeof input.instrument !== 'string' || !input.instrument.trim() ||
@@ -97,7 +86,7 @@ export function detectAdaptiveMovingAverages(input: AdaptiveInput, now = Date.no
   if (close < currentKama && currentKama < previousKama) direction = 'SHORT';
   if (!direction) return noSignal(input, 'NO_SIGNAL', 'no_kama_alignment');
   const entry = (quote.bid + quote.ask) / 2 || close;
-  const atr = atr14(input.bars);
+  const atr = averageTrueRange(input.bars, 14);
   if (atr === null || !positive(atr)) return noSignal(input, 'INSUFFICIENT_DATA', 'missing_atr');
   const stop = direction === 'LONG' ? entry - atr * 1.2 : entry + atr * 1.2;
   const target = direction === 'LONG' ? entry + atr * 2 : entry - atr * 2;

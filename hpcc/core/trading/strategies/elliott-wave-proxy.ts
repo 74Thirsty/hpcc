@@ -1,3 +1,4 @@
+import { averageTrueRange } from '../indicators.ts';
 import type { MarketBar, Quote } from './vwap-reclaim.ts';
 
 export interface ElliottWaveInput {
@@ -25,17 +26,6 @@ const positive = (value: number): boolean => Number.isFinite(value) && value > 0
 const decline = (input: ElliottWaveInput, status: DeclineStatus, reason: string): ElliottWaveResult => ({
   status, strategyId: ID, reason, instrument: input.instrument, timeframe: input.timeframe,
 });
-
-function averageTrueRange(bars: readonly MarketBar[]): number | null {
-  const ranges: number[] = [];
-  for (let index = 1; index < bars.length; index += 1) {
-    const bar = bars[index];
-    const priorClose = bars[index - 1].close;
-    ranges.push(Math.max(bar.high - bar.low, Math.abs(bar.high - priorClose), Math.abs(bar.low - priorClose)));
-  }
-  const recent = ranges.slice(-14);
-  return recent.length === 14 ? recent.reduce((sum, value) => sum + value, 0) / 14 : null;
-}
 
 /** Source-defined five-swing proxy only; never claims a validated Elliott Wave count. */
 export function detectElliottWaveProxy(input: ElliottWaveInput, now = Date.now()): ElliottWaveResult {
@@ -70,7 +60,7 @@ export function detectElliottWaveProxy(input: ElliottWaveInput, now = Date.now()
   const close = closes.at(-1)!;
   const direction = close > closes.at(-20)! ? 'LONG' : 'SHORT';
   const entry = (input.quote.bid + input.quote.ask) / 2 || close;
-  const atr = averageTrueRange(input.bars);
+  const atr = averageTrueRange(input.bars, 14);
   if (atr === null || !positive(atr)) return decline(input, 'INSUFFICIENT_DATA', 'missing_atr');
   const stop = direction === 'LONG' ? entry - atr * 1.5 : entry + atr * 1.5;
   const target = direction === 'LONG' ? entry + atr * 2.5 : entry - atr * 2.5;

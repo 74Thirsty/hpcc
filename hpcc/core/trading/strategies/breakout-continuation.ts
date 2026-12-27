@@ -1,3 +1,4 @@
+import { averageTrueRange } from '../indicators.ts';
 import type { MarketBar, Quote } from './vwap-reclaim.ts';
 
 export interface BreakoutInput { instrument: string; timeframe: string; bars: readonly MarketBar[]; quote: Quote }
@@ -17,16 +18,6 @@ const decline = (input: BreakoutInput, status: 'NO_SIGNAL' | 'INSUFFICIENT_DATA'
   status, strategyId: ID, reason, instrument: input.instrument, timeframe: input.timeframe,
 });
 
-function averageTrueRange(bars: readonly MarketBar[]): number | null {
-  const ranges: number[] = [];
-  for (let i = 1; i < bars.length; i += 1) {
-    const bar = bars[i];
-    const priorClose = bars[i - 1].close;
-    ranges.push(Math.max(bar.high - bar.low, Math.abs(bar.high - priorClose), Math.abs(bar.low - priorClose)));
-  }
-  const recent = ranges.slice(-14);
-  return recent.length === 14 ? recent.reduce((sum, value) => sum + value, 0) / 14 : null;
-}
 
 /** Source-defined STRATEGY-002 continuation detector; output is not execution authorization. */
 export function detectBreakoutContinuation(input: BreakoutInput, now = Date.now()): BreakoutResult {
@@ -56,7 +47,7 @@ export function detectBreakoutContinuation(input: BreakoutInput, now = Date.now(
   if (!(recentPullback > breakoutLevel * 0.995 && close > breakoutLevel)) {
     return decline(input, 'NO_SIGNAL', 'no_retest_hold');
   }
-  const atr = averageTrueRange(input.bars);
+  const atr = averageTrueRange(input.bars, 14);
   if (atr === null || !positive(atr)) return decline(input, 'INSUFFICIENT_DATA', 'missing_atr');
   const entry = (input.quote.bid + input.quote.ask) / 2 || close;
   const stop = entry - atr * 1.2;

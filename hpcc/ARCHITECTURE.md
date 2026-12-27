@@ -50,7 +50,15 @@ Stratagem is a tenant/reference organization. Its source implementations define 
 
 Department systems are separate integration boundaries, not assumed to be implemented in HPCC: executive/owner authority; finance/trading; engineering; legal; cybersecurity; publishing; gaming; accounting and tax. Each requires a tenant-owned inventory, responsible position, data classification, contract, authorization, and independent operational verification before integration.
 
-## 4. Integration disposition
+## 4. Adaptive Strategy Surveillance Engine (ASSE)
+
+Owner Directive “HPCC Adaptive Strategy Surveillance and Selective Inference Integration” expands the ratified HPCC baseline. It is incorporated here and in `SPECIFICATION.md`; it does not supersede or reduce prior requirements. ASSE is one unified hierarchical event-driven surveillance subsystem with 101 independently executable, strategy-specific detector contracts—not 101 scanning services and not an LLM loop. It computes shared compatible dependencies once, maintains incremental state and provenance, reevaluates affected dependants only, and adapts evaluation cadence without violating strategy latency or protective risk-monitoring requirements.
+
+Canonical data flow: normalized and quality-checked events → contract-derived shared dependency graph and incremental features → stateful strategy detectors/complex-event processing → durable correlated signal lifecycle → deterministic quantitative qualification (Bayesian/beta-binomial uncertainty, regime, costs, expected value, risk and feasibility) → selective authorized model routing and Progressive Context Compilation only when needed → independent authorization and deterministic risk/execution controls → durable outcomes and performance feedback. Streaming is preferred where supported; scheduled polling is bounded and justified. Setup lifecycle includes dormant, monitoring, forming, armed, triggered, qualified, dispatched, resolved, invalidated and expired. Ordering, temporal windows, deduplication, correlation, expiry, backpressure and recovery are first-class. Signal evidence is retained independently when correlated; signals never authorize trades.
+
+Every one of the 101 source strategy definitions must be reconciled into a machine-readable strategy-specific contract and detector, including data/assets/timeframes/events/regimes, setup/entry/exit/invalidation/expiry, cost/risk, account/broker compatibility, position jurisdiction, SOP and validation requirements. Missing source semantics remain unresolved rather than being replaced by generic logic. Acceptance includes replay, walk-forward and shadow evaluation where applicable; leakage/look-ahead prevention; durable recovery; and reproducible measurements of coverage, throughput, detection/alert latency, missed/false/duplicate signals, dependency reuse, cache effectiveness, model calls/tokens/cost, CPU/memory and recovery. No efficiency claim without benchmarks. See FR-ASSE-01–15 and the ASSE-specific acceptance rows in `docs/HPCC-ACCEPTANCE-CRITERIA.md`.
+
+## 5. Integration disposition
 
 * Hermes: primary persistent agent runtime behind a replaceable adapter; HPCC owns assignment, authority, context and orchestration contracts.
 * MCP: capability transport/discovery adapter; HPCC independently authorizes every call (default deny).

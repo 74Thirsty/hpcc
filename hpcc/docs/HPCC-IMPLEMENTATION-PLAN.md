@@ -4,7 +4,7 @@ Status: dependency-ordered plan under the Owner Directive “HPCC ARCHITECTURAL 
 
 ## Phase 0 — Ratified provenance and source ledger
 
-Dependencies: none. Work: record the owner directives/amendments; reconcile source and target snapshots without changing or synchronizing them; maintain the 29-row owner-approved seed FR registry plus the 101-strategy sub-ledger; expand the denominator when semantic review discovers additional atomic behavior. Tech-site findings are restricted to `TECH-SITE-AGENT-MANAGEMENT-REFERENCE.md` as research input; application functionality is excluded. Exit: every active FR/AC/step has provenance or is explicitly unresolved, and component dispositions link to evidence. The canonical registry exists; full atomic source expansion remains in progress.
+Dependencies: none. Work: record the owner directives/amendments; reconcile source and target snapshots without changing or synchronizing them; maintain the 44-row owner-approved seed FR registry plus the 101-strategy sub-ledger; expand the denominator when semantic review discovers additional atomic behavior. Tech-site findings are restricted to `TECH-SITE-AGENT-MANAGEMENT-REFERENCE.md` as research input; application functionality is excluded. Exit: every active FR/AC/step has provenance or is explicitly unresolved, and component dispositions link to evidence. The canonical registry exists; full atomic source expansion remains in progress.
 
 ## Phase 1 — Canonical contracts and tenant/position model
 
@@ -28,7 +28,7 @@ Dependencies: Phases 1–4 and D-03/D-10. Map executive, finance/trading, engine
 
 ## Phase 6 — Trading capability parity, strategy by strategy
 
-Dependencies: Phase 5. Establish the owner-ratified 101-item strategy set; classify source state separately as document claim, code evidence, active index, gate/dependency, test status and risk/execution relationship. Implement shared signal/evaluator contracts, then each strategy with required data, cost model, ranking, probability, risk, execution lifecycle and evidence. Maintain independent risk veto. Exit: all 101 IDs are machine-readable, detectable, evaluable and testable with frozen fixtures, missing-data and negative tests, provenance and integration evidence; live broker activation remains separately prohibited absent separate authorization.
+Dependencies: Phase 5. Establish the owner-ratified 101-item strategy set and ASSE contracts; classify source state separately as document claim, code evidence, active index, gate/dependency, test status and risk/execution relationship. Implement a single contract-derived shared computational dependency graph, incremental features, event-driven subscriptions, adaptive scheduling and stateful alert/CEP lifecycle before strategy-by-strategy expansion. Implement each source strategy with its own detector and required data, cost model, ranking, probability, risk, execution boundary and evidence; selectively invoke models only for qualified tasks and compile relevant HPCC context. Maintain independent risk veto. Exit: all 101 IDs are machine-readable, detected, evaluable and testable with frozen fixtures, missing-data, replay/walk-forward and negative tests as applicable, provenance and integrated alerts; operational coverage and performance metrics are evidenced; live broker activation remains separately prohibited absent separate authorization.
 
 ## Phase 7 — Non-trading departmental and external system parity
 

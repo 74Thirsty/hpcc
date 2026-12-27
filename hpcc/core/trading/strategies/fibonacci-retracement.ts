@@ -1,3 +1,4 @@
+import { averageTrueRange } from '../indicators.ts';
 import type { MarketBar, Quote } from './vwap-reclaim.ts';
 
 export interface FibonacciInput {
@@ -23,17 +24,6 @@ const positive = (value: number): boolean => Number.isFinite(value) && value > 0
 const decline = (input: FibonacciInput, status: DeclineStatus, reason: string): FibonacciResult => ({
   status, strategyId: ID, reason, instrument: input.instrument, timeframe: input.timeframe,
 });
-
-function averageTrueRange(bars: readonly MarketBar[]): number | null {
-  const ranges: number[] = [];
-  for (let index = 1; index < bars.length; index += 1) {
-    const bar = bars[index];
-    const priorClose = bars[index - 1].close;
-    ranges.push(Math.max(bar.high - bar.low, Math.abs(bar.high - priorClose), Math.abs(bar.low - priorClose)));
-  }
-  const recent = ranges.slice(-14);
-  return recent.length === 14 ? recent.reduce((sum, value) => sum + value, 0) / 14 : null;
-}
 
 /** Implements the documented 60-close retracement heuristic; applicability remains unverified. */
 export function detectFibonacciRetracement(input: FibonacciInput, now = Date.now()): FibonacciResult {
@@ -65,7 +55,7 @@ export function detectFibonacciRetracement(input: FibonacciInput, now = Date.now
   const prior = closes.at(-20)!;
   const direction = close > prior ? 'LONG' : 'SHORT';
   const entry = (input.quote.bid + input.quote.ask) / 2 || close;
-  const atr = averageTrueRange(bars);
+  const atr = averageTrueRange(bars, 14);
   if (atr === null || !positive(atr)) return decline(input, 'INSUFFICIENT_DATA', 'missing_atr');
   const stop = direction === 'LONG' ? entry - atr * 1.1 : entry + atr * 1.1;
   const target = direction === 'LONG' ? entry + atr * 2 : entry - atr * 2;
