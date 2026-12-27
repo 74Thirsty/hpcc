@@ -1,12 +1,12 @@
 export interface OpeningRangeBar { timestamp: number | string; high: number; low: number; close: number; volume: number }
 export interface OpeningRangeInput { instrument: string; timeframe: string; bars: readonly OpeningRangeBar[]; openingRangeMinutes?: number; quote: { bid?: number; ask?: number; spread?: number } }
-type Result =
+export type OpeningRangeResult =
   | { status: 'NO_SIGNAL'; strategyId: 'scalp_orb_breakout'; reason: string; instrument: string; timeframe: string }
   | { status: 'SIGNAL'; strategyId: 'scalp_orb_breakout'; strategyVersion: '1.0.0'; instrument: string; timeframe: string; direction: 'LONG' | 'SHORT'; entry: number; stop: number; target: number; quantity: 1; strength: number; qualified: boolean; evidence: { source: string; openingRange: { high: number; low: number; minutes: number; bars: number }; last: number; relativeVolume: number | null; atr14: number } };
-const no = (i: OpeningRangeInput, reason: string): Result => ({ status: 'NO_SIGNAL', strategyId: 'scalp_orb_breakout', reason, instrument: i.instrument, timeframe: i.timeframe });
+const no = (i: OpeningRangeInput, reason: string): OpeningRangeResult => ({ status: 'NO_SIGNAL', strategyId: 'scalp_orb_breakout', reason, instrument: i.instrument, timeframe: i.timeframe });
 const num = (n: unknown): number | null => typeof n === 'number' && Number.isFinite(n) ? n : null;
 /** Source-grounded signal detector only; no execution authority. */
-export function detectOpeningRangeBreakoutScalper(input: OpeningRangeInput): Result {
+export function detectOpeningRangeBreakoutScalper(input: OpeningRangeInput): OpeningRangeResult {
   const minutes = input.openingRangeMinutes || 15;
   const first = Date.parse(String(input.bars[0]?.timestamp ?? ''));
   if (!input.bars.length || !Number.isFinite(first)) return no(input, 'missing_opening_range');

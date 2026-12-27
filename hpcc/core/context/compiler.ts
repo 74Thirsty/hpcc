@@ -17,8 +17,8 @@ export type ContextAssignment = {
   tokenBudget: number;
 };
 
-export type ContextManifestItem = { id: string; version: string; layer: number; tokenCount: number };
-export type ContextExclusion = { id: string; version: string; reason: 'not-requested' | 'out-of-scope' | 'not-approved' | 'budget' };
+export type ContextManifestItem = { id: string; version: string; layer: number; tokenCount: number; digest?: string; loadReason?: string; inherited?: boolean };
+export type ContextExclusion = { id: string; version: string; reason: 'not-requested' | 'out-of-scope' | 'not-approved' | 'budget' | 'duplicate' | 'conflict' | 'superseded' | 'stale' | 'invalidated'; detail?: string };
 export type CompiledContext = {
   text: string;
   included: ContextManifestItem[];

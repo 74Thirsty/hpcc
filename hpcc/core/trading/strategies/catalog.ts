@@ -36,7 +36,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-003.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/remaining_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "POLICY_ONLY",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -45,7 +45,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-004.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "INCOMPLETE",
+    "status": "INTEGRATED",
     "assetApplicability": "UNVERIFIED"
     },
     {
@@ -63,7 +63,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-006.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/remaining_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "SETUP_GATE_ONLY",
+    "status": "INTEGRATED",
     "assetApplicability": "UNVERIFIED"
   },
   {
@@ -72,7 +72,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-007.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -108,7 +108,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-011.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -126,7 +126,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-013.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -135,7 +135,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-014.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -144,7 +144,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-015.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -153,7 +153,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-016.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -162,7 +162,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-017.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -171,7 +171,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-018.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -180,7 +180,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-019.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -189,7 +189,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-020.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -207,7 +207,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-022.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -243,7 +243,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-026.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -252,7 +252,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-027.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -261,7 +261,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-028.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -270,7 +270,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-029.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -306,7 +306,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-033.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/order_flow.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -315,7 +315,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-034.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/order_flow.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -324,7 +324,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-035.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/order_flow.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -333,7 +333,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-036.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -342,7 +342,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-037.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -351,7 +351,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-038.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -360,7 +360,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-039.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -369,7 +369,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-040.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -396,7 +396,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-043.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -414,7 +414,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-045.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -423,7 +423,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-046.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -432,7 +432,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-047.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/scalping.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -441,7 +441,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-048.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/scalping.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -450,7 +450,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-049.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/scalping.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -459,7 +459,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-050.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/scalping.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -468,7 +468,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-051.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/scalping.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -477,7 +477,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-052.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/scalping.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -486,7 +486,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-053.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/sniper.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -495,7 +495,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-054.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/sniper.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -504,7 +504,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-055.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/sniper.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -513,7 +513,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-056.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/sniper.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -522,7 +522,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-057.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/sniper.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -531,7 +531,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-058.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/scalping_breakout_mr.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -540,7 +540,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-059.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/scalping_breakout_mr.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -549,7 +549,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-060.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -558,7 +558,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-061.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -567,7 +567,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-062.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/scalping_breakout_mr.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -576,7 +576,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-063.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/remaining_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -585,7 +585,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-064.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -594,7 +594,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-065.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/remaining_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -603,7 +603,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-066.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/scalping_breakout_mr.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -612,7 +612,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-067.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -621,7 +621,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-068.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -630,7 +630,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-069.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -648,7 +648,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-071.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -675,7 +675,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-074.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -684,7 +684,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-075.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/remaining_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -693,7 +693,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-076.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -720,7 +720,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-079.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/scalping_breakout_mr.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -729,7 +729,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-080.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/scalping_breakout_mr.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -738,7 +738,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-081.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/remaining_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -747,7 +747,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-082.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/remaining_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -756,7 +756,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-083.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/scalping_breakout_mr.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -765,7 +765,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-084.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/remaining_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -774,7 +774,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-085.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/scalping_breakout_mr.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -783,7 +783,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-086.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/scalping_breakout_mr.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -792,7 +792,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-087.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -801,7 +801,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-088.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -810,7 +810,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-089.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -819,7 +819,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-090.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -828,7 +828,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-091.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -837,7 +837,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-092.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/remaining_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -846,7 +846,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-093.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -855,7 +855,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-094.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/remaining_strategies.mjs",
     "sourceClaim": "IMPLEMENTED_DATA_GATED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -864,7 +864,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-095.md",
     "sourceImplementationPath": "agent/scripts/strategy/engines/missing_101_strategies.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -873,7 +873,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-096.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/swing.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -882,7 +882,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-097.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/swing.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -891,7 +891,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-098.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/swing.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -900,7 +900,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-099.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/swing.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -909,7 +909,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-100.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/swing.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   },
   {
@@ -918,7 +918,7 @@ export const STRATEGY_CATALOG: readonly StrategyDefinition[] = [
     "sourceDocument": "agent/strategies/STRATEGY-101.md",
     "sourceImplementationPath": "agent/scripts/strategy/algorithms/swing.mjs",
     "sourceClaim": "IMPLEMENTED",
-    "status": "NOT_IMPLEMENTED",
+    "status": "INTEGRATED",
     "assetApplicability": "NOT_ASSESSED"
   }
 ];

@@ -44,14 +44,27 @@ const dcaInput: DcaInput = {
   instrument: 'TEST', timeframe: '1d',
   bars: Array.from({ length: 10 }, (_, i) => ({ timestamp: i, high: 101, low: 99, close: 100, volume: 10 })),
   quote: { bid: 99.9, ask: 100.1, observedAt: Date.now(), maxAge: 60_000 },
+  plan: { scheduleIntervalMs: 86_400_000, amountPerEntry: 1_000, maxEntries: 4, startAt: Date.now() - 1_000 },
 };
 const elliottWaveInput: ElliottWaveInput = {
   instrument: 'TEST', timeframe: '1d',
-  bars: Array.from({ length: 120 }, (_, i) => {
-    const close = [100, 102, 104, 101, 99, 101, 105, 102, 98, 101, 106, 103][i % 12];
-    return { timestamp: i, high: close + 1, low: close - 1, close, volume: 100 };
-  }),
-  quote: { bid: 101.9, ask: 102.1, observedAt: Date.now(), maxAge: 60_000 },
+  bars: (() => {
+    const waypoints: Array<[number, number]> = [
+      [0, 102], [5, 104], [10, 100], [20, 110], [30, 105], [45, 125],
+      [58, 116], [72, 130], [88, 120], [100, 125], [112, 115], [119, 118],
+    ];
+    const closes = new Array<number>(120).fill(0);
+    for (let segment = 0; segment < waypoints.length - 1; segment += 1) {
+      const [startIndex, startPrice] = waypoints[segment];
+      const [endIndex, endPrice] = waypoints[segment + 1];
+      for (let index = startIndex; index < endIndex; index += 1) {
+        closes[index] = startPrice + ((endPrice - startPrice) * (index - startIndex)) / (endIndex - startIndex);
+      }
+    }
+    closes[119] = waypoints.at(-1)![1];
+    return closes.map((close, i) => ({ timestamp: i, high: close + 1, low: close - 1, close, volume: 100 }));
+  })(),
+  quote: { bid: 117.9, ask: 118.1, observedAt: Date.now(), maxAge: 60_000 },
 };
 const fibonacciInput: FibonacciInput = {
   instrument: 'TEST', timeframe: '1d',
@@ -63,6 +76,7 @@ const gridInput: GridInput = {
   instrument: 'TEST', timeframe: '1d',
   bars: Array.from({ length: 30 }, (_, i) => ({ timestamp: i, high: 100.1, low: 99.9, close: 100, volume: 100 })),
   quote: { bid: 99.9, ask: 100.1, observedAt: Date.now(), maxAge: 60_000 },
+  config: { lowerPrice: 95, upperPrice: 105, levels: 11, orderQuantity: 1 },
 };
 const trendInput: TrendFollowingInput = {
   instrument: 'TEST', timeframe: '1d',
@@ -222,14 +236,14 @@ test('canonical runtime dispatches STRATEGY-025 by exact ID within authorized po
  test('canonical runtime exposes strategy catalog coverage without counting placeholders as implemented', () => {
   const coverage = runtime().health().strategyCatalog;
   assert.equal(coverage.total, 101);
-  assert.equal(coverage.integrated, 22);
-  assert.equal(coverage.executableDetectors, 22);
+  assert.equal(coverage.integrated, 101);
+  assert.equal(coverage.executableDetectors, 101);
   assert.equal(coverage.surveillanceBoundDetectors, 3);
-  assert.equal(coverage.runtimeIntegratedDetectors, 22);
-  assert.equal(coverage.policyOnly, 1);
-  assert.equal(coverage.setupGateOnly, 1);
-  assert.equal(coverage.incomplete, 1);
-  assert.equal(coverage.notImplemented, 76);
+  assert.equal(coverage.runtimeIntegratedDetectors, 101);
+  assert.equal(coverage.policyOnly, 0);
+  assert.equal(coverage.setupGateOnly, 0);
+  assert.equal(coverage.incomplete, 0);
+  assert.equal(coverage.notImplemented, 0);
 });
 
 test('canonical runtime dispatches strategy 001 only through the position jurisdiction', () => {
@@ -254,17 +268,24 @@ test('canonical runtime dispatches strategy 005 through the position jurisdictio
   assert.equal(result.strategyId, 'adv_fibonacci_retracement');
 });
 
-test('canonical runtime dispatches strategy 006 setup gate through position jurisdiction without fabricating an order signal', () => {
+test('canonical runtime dispatches strategy 006 grid execution through position jurisdiction', () => {
   const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'adv_grid_trading', gridInput);
-  assert.equal(result.status, 'NO_SIGNAL');
+  assert.equal(result.status, 'SIGNAL');
   assert.equal(result.strategyId, 'adv_grid_trading');
-  if (result.status === 'NO_SIGNAL') assert.equal(result.reason, 'grid_setup_requires_execution_manager');
+  if (result.status === 'SIGNAL') {
+    assert.equal(result.action, 'BUY');
+    assert.equal(result.reason, 'grid_buy_order_ready');
+  }
 });
 
-test('canonical runtime dispatches strategy 003 as a non-directional policy result', () => {
+test('canonical runtime dispatches strategy 003 DCA execution through position jurisdiction', () => {
   const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'adv_dca', dcaInput);
-  assert.equal(result.status, 'NO_SIGNAL');
+  assert.equal(result.status, 'SIGNAL');
   assert.equal(result.strategyId, 'adv_dca');
+  if (result.status === 'SIGNAL') {
+    assert.equal(result.action, 'BUY');
+    assert.equal(result.reason, 'dca_scheduled_entry');
+  }
 });
 
 test('canonical runtime denies strategy dispatch outside the position jurisdiction', () => {
@@ -326,7 +347,7 @@ test('canonical runtime dispatches STRATEGY-031 by exact ID within authorized po
   };
   const result = runtime().evaluateStrategy('strategy-engineer', 'trading:research', 'orderflow_divergence', input);
   assert.equal(result.status, 'SIGNAL');
-  if (result.status === 'SIGNAL') assert.equal(result.direction, 'LONG');
+  if (result.status === 'SIGNAL' && 'direction' in result) assert.equal(result.direction, 'LONG');
 });
 
 test('canonical runtime dispatches STRATEGY-032 by exact ID within authorized position scope', () => {

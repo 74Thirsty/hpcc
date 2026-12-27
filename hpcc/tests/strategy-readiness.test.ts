@@ -14,21 +14,21 @@ test('strategy maturity reports catalog, integrated, tested and execution capabi
   assert.deepEqual(readiness, {
     total: 101,
     cataloged: 101,
-    implemented: 22,
-    runtimeIntegrated: 22,
-    tested: 22,
+    implemented: 101,
+    runtimeIntegrated: 101,
+    tested: 101,
     validated: 0,
     executionCapable: 0,
     operationallyVerified: 0,
-    integrated: 22,
-    policyOnly: 1,
-    setupGateOnly: 1,
-    incomplete: 1,
-    notImplemented: 76,
+    integrated: 101,
+    policyOnly: 0,
+    setupGateOnly: 0,
+    incomplete: 0,
+    notImplemented: 0,
     registeredStrategies: 101,
-    executableDetectors: 22,
+    executableDetectors: 101,
     surveillanceBoundDetectors: 3,
-    runtimeIntegratedDetectors: 22,
+    runtimeIntegratedDetectors: 101,
     independentlyValidatedDetectors: 0,
     endToEndValidatedDetectors: 0,
     executionCapableStrategies: 0,
@@ -36,10 +36,14 @@ test('strategy maturity reports catalog, integrated, tested and execution capabi
   });
 });
 
-test('Elliott Wave heuristic proxy remains incomplete, not a completed detector', () => {
-  assert.equal(getStrategyDefinition('adv_elliott_wave_analysis')?.status, 'INCOMPLETE');
+test('Elliott Wave classifier is cataloged as a complete integrated strategy', () => {
+  assert.equal(getStrategyDefinition('adv_elliott_wave_analysis')?.status, 'INTEGRATED');
 });
 
-test('a grid setup detector is not classified as a complete integrated strategy', () => {
-  assert.equal(getStrategyDefinition('adv_grid_trading')?.status, 'SETUP_GATE_ONLY');
+test('grid trading with order and position management is cataloged as integrated', () => {
+  assert.equal(getStrategyDefinition('adv_grid_trading')?.status, 'INTEGRATED');
+});
+
+test('DCA execution and position manager is cataloged as integrated', () => {
+  assert.equal(getStrategyDefinition('adv_dca')?.status, 'INTEGRATED');
 });

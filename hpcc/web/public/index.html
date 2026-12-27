@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HPCC Command Center</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Canonical runtime interface</p>
+      <h1>HPCC Command Center</h1>
+    </div>
+    <div id="connection-state" class="badge badge-neutral">Not connected</div>
+  </header>
+
+  <main>
+    <section class="panel" id="auth-panel">
+      <h2>Owner authentication</h2>
+      <p class="muted">Credentials are sent only in the Authorization header and kept in this tab's session storage. They are never included in command payloads or rendered in state views.</p>
+      <form id="auth-form" autocomplete="off">
+        <label for="token">Owner bearer token</label>
+        <div class="row">
+          <input id="token" name="token" type="password" autocomplete="off" spellcheck="false" placeholder="Enter owner token">
+          <button type="submit">Connect</button>
+          <button type="button" id="disconnect" class="secondary">Disconnect</button>
+          <button type="button" id="refresh" class="secondary">Refresh</button>
+        </div>
+      </form>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="grid" id="summary-cards"></div>
+
+      <section class="panel">
+        <h2>Runtime state</h2>
+        <div class="grid two">
+          <article><h3>Health checks</h3><dl id="health-checks" class="facts"></dl></article>
+          <article><h3>Strategy catalog</h3><dl id="strategy-counts" class="facts"></dl></article>
+          <article><h3>Execution</h3><dl id="execution-counts" class="facts"></dl></article>
+          <article><h3>Resources &amp; context</h3><dl id="resource-counts" class="facts"></dl></article>
+        </div>
+      </section>
+
+      <section class="panel" id="control">
+        <h2>Owner command</h2>
+        <p class="muted">Authenticated, SOP-resolved purchase or sale routed through the canonical owner-command service. No live trading is enabled by this interface.</p>
+        <form id="command-form" class="form-grid">
+          <label>Command ID<input name="commandId" required placeholder="owner-cmd-1"></label>
+          <label>Action
+            <select name="action" required>
+              <option value="PURCHASE">PURCHASE</option>
+              <option value="SALE">SALE</option>
+            </select>
+          </label>
+          <label>Account ID<input name="accountId" required></label>
+          <label>Instrument<input name="instrument" required></label>
+          <label>Quantity<input name="quantity" type="number" min="0" step="any" required></label>
+          <label>Order type
+            <select name="orderType" required>
+              <option value="MARKET">MARKET</option>
+              <option value="LIMIT">LIMIT</option>
+            </select>
+          </label>
+          <label>Limit price (LIMIT only)<input name="limitPrice" type="number" min="0" step="any"></label>
+          <label>Jurisdiction<input name="jurisdiction" required></label>
+          <div class="form-actions">
+            <button type="submit">Submit owner command</button>
+          </div>
+        </form>
+        <pre id="command-result" class="result" hidden></pre>
+      </section>
+
+      <section class="panel">
+        <h2>Owner intervention</h2>
+        <p class="muted">Pause, resume, cancel, or recover canonical workflow runs. The runtime authorizes owner intervention before any state change.</p>
+        <form id="intervention-form" class="form-grid">
+          <label>Intervention
+            <select name="intervention" required>
+              <option value="PAUSE">PAUSE</option>
+              <option value="RESUME">RESUME</option>
+              <option value="CANCEL">CANCEL</option>
+              <option value="RECOVER">RECOVER</option>
+            </select>
+          </label>
+          <label>Run ID (not required for RECOVER)<input name="runId"></label>
+          <label>Jurisdiction<input name="jurisdiction" required></label>
+          <label>Reason<input name="reason"></label>
+          <div class="form-actions">
+            <button type="submit">Apply intervention</button>
+          </div>
+        </form>
+        <pre id="intervention-result" class="result" hidden></pre>
+      </section>
+
+      <section class="panel">
+        <h2>Workflow runs</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Run</th>
+                <th>Workflow / SOP</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Position / Jurisdiction</th>
+                <th>Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="workflow-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>SOP coverage</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SOP</th>
+                <th>Action</th>
+                <th>Title</th>
+                <th>Version</th>
+                <th>Workflow</th>
+                <th>Required capabilities</th>
+              </tr>
+            </thead>
+            <tbody id="sop-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

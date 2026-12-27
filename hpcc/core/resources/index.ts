@@ -14,3 +14,34 @@ export type {
   McpToolDefinition,
   McpVerification,
 } from './mcp.ts';
+export { createModelRegistry } from './models.ts';
+export type { ModelDefinition, ModelFilter, ModelModality, ModelRegistry, ModelScope, ModelStatus } from './models.ts';
+export { createProviderRegistry } from './providers.ts';
+export type {
+  ModelProviderDefinition,
+  ProviderHealth,
+  ProviderKind,
+  ProviderRegistry,
+  ProviderScope,
+  ProviderVerification,
+} from './providers.ts';
+export { createModelRouter } from './routing.ts';
+export type {
+  ModelRouteCandidate,
+  ModelRouter,
+  ModelRouterOptions,
+  ModelRoutingDecision,
+  ModelRoutingRequest,
+  TaskComplexity,
+} from './routing.ts';
+export { createSkillRegistry } from './skills.ts';
+export type { SkillDefinition, SkillRegistry, SkillScope, SkillStatus } from './skills.ts';
+export { createToolRegistry } from './tools.ts';
+export type {
+  ToolClassification,
+  ToolDefinition,
+  ToolDiscoveryQuery,
+  ToolRegistry,
+  ToolScope,
+  ToolStatus,
+} from './tools.ts';

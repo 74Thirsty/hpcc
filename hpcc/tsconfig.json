@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["core/**/*.ts", "adapters/**/*.ts", "tests/**/*.ts", "benchmarks/**/*.ts"]
+  "include": ["core/**/*.ts", "adapters/**/*.ts", "benchmarks/**/*.ts", "tests/**/*.ts", "web/**/*.ts"]
 }
