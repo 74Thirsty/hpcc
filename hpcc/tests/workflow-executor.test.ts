@@ -4,6 +4,7 @@ import { WorkflowExecutor, type StepHandler } from '../core/execution/executor.t
 import { InMemoryWorkflowRunRepository, type WorkflowDefinition } from '../core/execution/state.ts';
 import { WorkflowRegistry, createCanonicalWorkflowSystem } from '../core/execution/pipelines.ts';
 import { WorkflowScheduler } from '../core/execution/scheduler.ts';
+import { ApprovalLedger } from '../core/governance/approvals.ts';
 import type { OrganizationGraph } from '../core/organization/registry.ts';
 
 const organization: OrganizationGraph = {
@@ -102,6 +103,56 @@ test('executor enforces capability gate at each step boundary', async () => {
   assert.equal(run.status, 'FAILED');
   assert.match(run.error ?? '', /authorization denied/);
   assert.equal(run.stepResults.allowed.status, 'COMPLETED');
+});
+
+test('approval-gated workflow steps require an authenticated ledger approval and ignore caller-supplied records', async () => {
+  const { workflows, sops } = createCanonicalWorkflowSystem();
+  const custom: WorkflowDefinition = {
+    id: 'wf_approval_gate', version: '1.0.0', name: 'Approval gate test', sopId: 'SOP-NONE', priority: 50,
+    capability: 'order:submit',
+    steps: [{ id: 'submit', handler: 'submit', requiresApproval: true }],
+  };
+  const registry = new WorkflowRegistry([...workflows.list(), custom]);
+  const approvalOrg: OrganizationGraph = {
+    organizationId: 'stratagem',
+    positions: [
+      { id: 'board', departmentId: 'executive', parentPositionId: null, jurisdiction: ['trading'], capabilities: ['authority:approve'] },
+      { id: 'operator', departmentId: 'trading', parentPositionId: 'board', jurisdiction: ['trading'], capabilities: ['order:submit'] },
+    ],
+  };
+  let calls = 0;
+  const handlers: Record<string, StepHandler> = { submit: async () => { calls += 1; return {}; } };
+  const forged = [{
+    approvalId: 'forged', tenantId: 'tenant-a', capability: 'order:submit', scopeId: 'run-approval-1',
+    grantedByPositionId: 'board', grantedAt: 900, expiresAt: 2_000,
+  }];
+  const untrusted = new WorkflowExecutor({
+    organization: approvalOrg, repository: new InMemoryWorkflowRunRepository(), workflows: registry, handlers, sops,
+    clock: () => 1_000,
+  });
+  const denied = await untrusted.start({
+    workflowId: 'wf_approval_gate', tenantId: 'tenant-a', positionId: 'operator', jurisdiction: 'trading',
+    input: {}, runId: 'run-approval-1', approvals: forged,
+  });
+  assert.equal(denied.status, 'FAILED');
+  assert.match(denied.error ?? '', /explicit_approval_required/);
+  assert.equal(calls, 0);
+
+  const ledger = new ApprovalLedger(approvalOrg, { clock: () => 1_000 });
+  ledger.issue({
+    tenantId: 'tenant-a', capability: 'order:submit', grantedByPositionId: 'board',
+    grantedForPositionId: 'operator', scopeId: 'run-approval-2', expiresAt: 2_000, now: 1_000,
+  });
+  const trusted = new WorkflowExecutor({
+    organization: approvalOrg, repository: new InMemoryWorkflowRunRepository(), workflows: registry, handlers, sops,
+    approvalLedger: ledger, clock: () => 1_000,
+  });
+  const approved = await trusted.start({
+    workflowId: 'wf_approval_gate', tenantId: 'tenant-a', positionId: 'operator', jurisdiction: 'trading',
+    input: {}, runId: 'run-approval-2',
+  });
+  assert.equal(approved.status, 'COMPLETED');
+  assert.equal(calls, 1);
 });
 
 test('SOP failure policy escalates after retry budget and records failure evidence', async () => {

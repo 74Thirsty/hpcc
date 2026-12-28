@@ -10,7 +10,7 @@ export function detectOpeningRangeBreakoutScalper(input: OpeningRangeInput): Ope
   const minutes = input.openingRangeMinutes || 15;
   const first = Date.parse(String(input.bars[0]?.timestamp ?? ''));
   if (!input.bars.length || !Number.isFinite(first)) return no(input, 'missing_opening_range');
-  const opening = input.bars.filter(b => { const t = Date.parse(String(b.timestamp)); return Number.isFinite(t) && t <= first + minutes * 60000; });
+  const opening = input.bars.filter(b => { const t = Date.parse(String(b.timestamp)); return Number.isFinite(t) && t < first + minutes * 60000; });
   const highs = opening.map(b => num(b.high)).filter((v): v is number => v !== null);
   const lows = opening.map(b => num(b.low)).filter((v): v is number => v !== null);
   if (!highs.length || !lows.length) return no(input, 'missing_opening_range');

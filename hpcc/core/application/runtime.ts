@@ -5,117 +5,70 @@ import type { RichContextSource } from '../context/validation.ts';
 import { validateOrganizationGraph, type OrganizationGraph } from '../organization/registry.ts';
 import { parseRuntimeConfig } from './config.ts';
 import type { StateRecord, StateWrite } from '../persistence/state-store.ts';
-import { detectAdaptiveMovingAverages, type AdaptiveInput, type AdaptiveResult } from '../trading/strategies/adaptive-moving-averages.ts';
-import { detectBreakoutContinuation, type BreakoutInput, type BreakoutResult } from '../trading/strategies/breakout-continuation.ts';
-import { detectDca, type DcaInput, type DcaResult } from '../trading/strategies/dca.ts';
-import { detectElliottWaveProxy, type ElliottWaveInput, type ElliottWaveResult } from '../trading/strategies/elliott-wave-proxy.ts';
-import { detectFibonacciRetracement, type FibonacciInput, type FibonacciResult } from '../trading/strategies/fibonacci-retracement.ts';
-import { detectGridTrading, type GridInput, type GridResult } from '../trading/strategies/grid-trading.ts';
-import { detectPivotPointStrategies, type PivotPointInput, type PivotPointResult } from '../trading/strategies/pivot-point-strategies.ts';
-import { detectTrendFollowing, type TrendFollowingInput, type TrendFollowingResult } from '../trading/strategies/trend-following.ts';
-import { detectTurtleTrading, type TurtleInput, type TurtleResult } from '../trading/strategies/turtle-trading.ts';
-import { detectBidAskImbalance, type BidAskImbalanceInput, type BidAskImbalanceResult } from '../trading/strategies/bid-ask-imbalance.ts';
-import { detectOptionsDeltaGamma, type OptionsDeltaGammaInput, type OptionsDeltaGammaResult } from '../trading/strategies/options-delta-gamma.ts';
-import { detectLinearRegressionTrend, type LinearRegressionTrendInput, type LinearRegressionTrendResult } from '../trading/strategies/linear-regression-trend.ts';
-import { detectKeltnerReversion, type KeltnerReversionInput, type KeltnerReversionResult } from '../trading/strategies/keltner-reversion.ts';
-import { detectIvRankPercentile, type IvRankPercentileInput, type IvRankPercentileResult } from '../trading/strategies/iv-rank-percentile.ts';
-import { detectBollingerBandReversion, type BollingerBandReversionInput, type BollingerBandReversionResult } from '../trading/strategies/bollinger-band-reversion.ts';
-import { detectLongCallsPuts, type LongCallsPutsInput, type LongCallsPutsResult } from '../trading/strategies/long-calls-puts.ts';
-import { detectMeanReversionModel, type MeanReversionModelInput, type MeanReversionModelResult } from '../trading/strategies/mean-reversion-model.ts';
-import { detectMaDeviationReversion, type MaDeviationReversionInput, type MaDeviationReversionResult } from '../trading/strategies/ma-deviation-reversion.ts';
-import { detectOptionsMomentum, type OptionsMomentumInput, type OptionsMomentumResult } from '../trading/strategies/options-momentum.ts';
-import { detectQuantPairsTrading, type QuantPairsTradingInput, type QuantPairsTradingResult } from '../trading/strategies/quant-pairs-trading.ts';
-import { detectBidAskDepthImbalance, type BidAskDepthImbalanceInput, type BidAskDepthImbalanceResult } from '../trading/strategies/bid-ask-depth-imbalance.ts';
-import { detectVwapReversion, type VwapReversionInput, type VwapReversionResult } from '../trading/strategies/vwap-reversion-077.ts';
-import { detectZscoreReversion078, type ZscoreReversion078Input, type ZscoreReversion078Result } from '../trading/strategies/zscore-reversion-078.ts';
-import { detectOrderFlowDivergence, type OrderFlowDivergenceInput, type OrderFlowDivergenceResult } from '../trading/strategies/order-flow-divergence.ts';
-import { detectLargeTradeCluster, type LargeTradeClusterInput, type LargeTradeClusterResult } from '../trading/strategies/orderflow-large-trade-032.ts';
-import { detectLiquidityAbsorption, type LiquidityAbsorptionInput, type LiquidityAbsorptionResult } from '../trading/strategies/orderflow-liquidity-absorption-033.ts';
-import { detectLiquiditySweep, type LiquiditySweepInput, type LiquiditySweepResult } from '../trading/strategies/orderflow-liquidity-sweep-034.ts';
-import { detectVolumeDelta, type VolumeDeltaInput, type VolumeDeltaResult } from '../trading/strategies/orderflow-volume-delta-035.ts';
-import { detectFailedBreakoutScalper, type FailedBreakoutInput, type FailedBreakoutResult } from '../trading/strategies/failed-breakout-scalper-047.ts';
-import { detectShortHorizonMeanReversion, type MeanReversionInput as ScalpMeanReversionInput, type MeanReversionResult as ScalpMeanReversionResult } from '../trading/strategies/short-horizon-mean-reversion-scalper-048.ts';
-import { detectMicroPullbackScalper, type MicroPullbackInput, type MicroPullbackResult } from '../trading/strategies/micro-pullback-scalper-049.ts';
-import { detectMomentumContinuationScalper, type MomentumContinuationInput, type MomentumContinuationResult } from '../trading/strategies/momentum-continuation-scalper-050.ts';
-import { detectOpeningRangeBreakoutScalper, type OpeningRangeInput, type OpeningRangeResult } from '../trading/strategies/opening-range-breakout-scalper-051.ts';
-import { detectBollingerBandScalping, type BollingerBandScalpingInput, type BollingerBandScalpingResult } from '../trading/strategies/bollinger-band-scalping-079.ts';
-import { detectEmaCrossoverScalping, type EmaCrossoverScalpingInput, type EmaCrossoverScalpingResult } from '../trading/strategies/ema-crossover-scalping-080.ts';
-import { detectMomentumScalping, type MomentumScalpingInput, type MomentumScalpingResult } from '../trading/strategies/momentum-scalping-081.ts';
-import { detectRsiScalping, type RsiScalpingInput, type RsiScalpingResult } from '../trading/strategies/rsi-scalping-083.ts';
-import { detectMarketProfile, type MarketProfileInput, type MarketProfileResult } from '../trading/strategies/adv-market-profile.ts';
-import { detectVolumeProfile, type VolumeProfileInput, type VolumeProfileResult } from '../trading/strategies/adv-volume-profile.ts';
-import { detectCumulativeVolumeDelta, type CumulativeVolumeDeltaInput, type CumulativeVolumeDeltaResult } from '../trading/strategies/micro-cumulative-volume-delta.ts';
-import { estimateExecutionCost, type ExecutionCostInput, type ExecutionCostResult } from '../trading/strategies/execution-cost-estimation.ts';
-import { detectLiquidityDetection, type LiquidityDetectionInput, type LiquidityDetectionResult } from '../trading/strategies/micro-liquidity-detection.ts';
-import { detectOrderBookImbalance, type OrderBookImbalanceInput, type OrderBookImbalanceResult } from '../trading/strategies/micro-order-book-imbalance.ts';
-import { detectOrderBookPressure, type OrderBookPressureInput, type OrderBookPressureResult } from '../trading/strategies/micro-order-book-pressure.ts';
-import { detectSpreadDynamics, type SpreadDynamicsInput, type SpreadDynamicsResult } from '../trading/strategies/micro-spread-dynamics.ts';
-import { detectTradeFlowImbalance, type TradeFlowImbalanceInput, type TradeFlowImbalanceResult } from '../trading/strategies/micro-trade-flow-imbalance.ts';
-import { detectVolumeDelta as detectMicroVolumeDelta, type VolumeDeltaInput as MicroVolumeDeltaInput, type VolumeDeltaResult as MicroVolumeDeltaResult } from '../trading/strategies/micro-volume-delta.ts';
-import { detectImpliedVolatilityAnalysis, type ImpliedVolatilityAnalysisInput, type ImpliedVolatilityAnalysisResult } from '../trading/strategies/opt-implied-volatility-analysis.ts';
-import { detectThetaDecay, type ThetaDecayInput, type ThetaDecayResult } from '../trading/strategies/opt-theta-decay.ts';
-import { detectVegaExposure, type VegaExposureInput, type VegaExposureResult } from '../trading/strategies/opt-vega-exposure.ts';
-import { detectVolatilitySkewAndTermStructure, type VolatilitySkewAndTermStructureInput, type VolatilitySkewAndTermStructureResult } from '../trading/strategies/opt-volatility-skew-and-term-structure.ts';
-import { detectPutCallRatio, type PutCallRatioInput, type PutCallRatioResult } from '../trading/strategies/put-call-ratio.ts';
-import { detectAutoregressiveModel, type AutoregressiveModelInput, type AutoregressiveModelResult } from '../trading/strategies/quant-autoregressive-model.ts';
-import { detectQuantCointegration, type QuantCointegrationInput, type QuantCointegrationResult } from '../trading/strategies/quant-cointegration.ts';
-import { detectQuantCrossSectionalRelativeStrength, type QuantCrossSectionalRelativeStrengthInput, type QuantCrossSectionalRelativeStrengthResult } from '../trading/strategies/quant-cross-sectional-relative-strength.ts';
-import { detectQuantGarchVolatilityModel, type QuantGarchVolatilityModelInput, type QuantGarchVolatilityModelResult } from '../trading/strategies/quant-garch-volatility-model.ts';
-import { detectQuantKalmanFilter, type QuantKalmanFilterInput, type QuantKalmanFilterResult } from '../trading/strategies/quant-kalman-filter.ts';
-import { detectMomentumRanking, type MomentumRankingInput, type MomentumRankingResult } from '../trading/strategies/momentum-ranking.ts';
-import { detectStatisticalArbitrage, type StatisticalArbitrageInput, type StatisticalArbitrageResult } from '../trading/strategies/statistical-arbitrage.ts';
-import { detectZscoreStationarity, type ZscoreStationarityInput, type ZscoreStationarityResult } from '../trading/strategies/zscore-stationarity.ts';
-import { detectVwapReclaim, type VwapReclaimInput, type VwapSignal } from '../trading/strategies/vwap-reclaim.ts';
-import { detectSniperFailedBreakoutReversal, type SniperFailedBreakoutReversalInput, type SniperFailedBreakoutReversalResult } from '../trading/strategies/sniper-failed-breakout-reversal.ts';
-import { detectSniperLiquiditySweepReclaim, type SniperLiquiditySweepReclaimInput, type SniperLiquiditySweepReclaimResult } from '../trading/strategies/sniper-liquidity-sweep-reclaim.ts';
-import { detectSniperMultiTimeframeConfluence, type SniperMultiTimeframeConfluenceInput, type SniperMultiTimeframeConfluenceResult } from '../trading/strategies/sniper-multitimeframe-confluence.ts';
-import { detectSniperSupportResistanceRejection, type SniperSupportResistanceRejectionInput, type SniperSupportResistanceRejectionResult } from '../trading/strategies/sniper-support-resistance-rejection.ts';
-import { detectSniperVolatilityCompressionBreakout, type SniperVolatilityCompressionBreakoutInput, type SniperVolatilityCompressionBreakoutResult } from '../trading/strategies/sniper-volatility-compression-breakout.ts';
-import { detectStratBreakoutDonchian, type StratBreakoutDonchianInput, type StratBreakoutDonchianResult } from '../trading/strategies/strat-breakout-donchian.ts';
-import { detectStratBreakoutHighLow, type StratBreakoutHighLowInput, type StratBreakoutHighLowResult } from '../trading/strategies/strat-breakout-high-low.ts';
-import { detectStratBreakoutLiquiditySweep, type StratBreakoutLiquiditySweepInput, type StratBreakoutLiquiditySweepResult } from '../trading/strategies/strat-breakout-liquidity-sweep.ts';
-import { detectBreakoutMomentumAccel, type BreakoutMomentumAccelInput, type BreakoutMomentumAccelResult } from '../trading/strategies/breakout-momentum-accel-061.ts';
-import { detectBreakoutRangeCompression, type BreakoutRangeCompressionInput, type BreakoutRangeCompressionResult } from '../trading/strategies/breakout-range-compression-062.ts';
-import { detectBreakoutSr, type BreakoutSrInput, type BreakoutSrResult } from '../trading/strategies/breakout-sr-063.ts';
-import { detectBreakoutStopRun, type BreakoutStopRunInput, type BreakoutStopRunResult } from '../trading/strategies/breakout-stop-run-064.ts';
-import { detectBreakoutVolExpansion, type BreakoutVolExpansionInput, type BreakoutVolExpansionResult } from '../trading/strategies/breakout-vol-expansion-065.ts';
-import { detectBreakoutVolumeConfirmed, type BreakoutVolumeConfirmedInput, type BreakoutVolumeConfirmedResult } from '../trading/strategies/breakout-volume-confirmed-066.ts';
-import { detectMomMacdCross, type MomMacdCrossInput, type MomMacdCrossResult } from '../trading/strategies/mom-macd-cross-067.ts';
-import { detectMomRoc, type MomRocInput, type MomRocResult } from '../trading/strategies/mom-roc-068.ts';
-import { detectMomRsiTrend, type MomRsiTrendInput, type MomRsiTrendResult } from '../trading/strategies/mom-rsi-trend-069.ts';
-import { detectMrCointegration, type MrCointegrationInput, type MrCointegrationResult } from '../trading/strategies/mr-cointegration-071.ts';
-import { detectPairsMeanReversion, type PairsMeanReversionInput, type PairsMeanReversionResult } from '../trading/strategies/pairs-trading.ts';
-import { detectRsiDivergenceMeanReversion, type RsiDivergenceMeanReversionInput, type RsiDivergenceMeanReversionResult } from '../trading/strategies/rsi-divergence-mean-reversion.ts';
-import { detectStatisticalSpreadReversion, type StatisticalSpreadReversionInput, type StatisticalSpreadReversionResult } from '../trading/strategies/statistical-spread-reversion.ts';
-import { detectOrderFlowScalping, type OrderFlowScalpingInput, type OrderFlowScalpingResult } from '../trading/strategies/scalp-order-flow-082.ts';
-import { detectScalpSpreadCapture, type ScalpSpreadCaptureInput, type ScalpSpreadCaptureResult } from '../trading/strategies/scalp-spread-capture-084.ts';
-import { detectScalpSr, type ScalpSrInput, type ScalpSrResult } from '../trading/strategies/scalp-sr-085.ts';
-import { detectScalpVolumeSpike, type ScalpVolumeSpikeInput, type ScalpVolumeSpikeResult } from '../trading/strategies/strat-scalp-volume-spike.ts';
-import { detectTrendAdxDmi, type TrendAdxDmiInput, type TrendAdxDmiResult } from '../trading/strategies/strat-trend-adx-dmi.ts';
-import { detectTrendDonchian, type TrendDonchianInput, type TrendDonchianResult } from '../trading/strategies/strat-trend-donchian.ts';
-import { detectTrendIchimokuCloud, type TrendIchimokuCloudInput, type TrendIchimokuCloudResult } from '../trading/strategies/strat-trend-ichimoku-cloud.ts';
-import { detectTrendPsar, type TrendPsarInput, type TrendPsarResult } from '../trading/strategies/strat-trend-psar.ts';
-import { detectTrendSupertrend, type TrendSupertrendInput, type TrendSupertrendResult } from '../trading/strategies/strat-trend-supertrend.ts';
-import { detectVolBbSqueeze, type VolBbSqueezeInput, type VolBbSqueezeResult } from '../trading/strategies/strat-vol-bb-squeeze.ts';
-import { detectVolBreakout, type VolBreakoutInput, type VolBreakoutResult } from '../trading/strategies/strat-vol-breakout.ts';
-import { detectVolContraction, type VolContractionInput, type VolContractionResult } from '../trading/strategies/strat-vol-contraction.ts';
-import { detectVolRegime, type VolRegimeInput, type VolRegimeResult } from '../trading/strategies/strat-vol-regime.ts';
-import { detectSwingBreakoutRetest, type SwingBreakoutRetestInput, type SwingBreakoutRetestResult } from '../trading/strategies/swing-breakout-retest.ts';
-import { detectSwingMeanReversion, type SwingMeanReversionInput, type SwingMeanReversionResult } from '../trading/strategies/swing-mean-reversion.ts';
-import { detectSwingMultitimeframeMomentum, type SwingMultitimeframeMomentumInput, type SwingMultitimeframeMomentumResult } from '../trading/strategies/swing-multitimeframe-momentum.ts';
-import { detectSwingRelativeStrengthRotation, type SwingRelativeStrengthRotationInput, type SwingRelativeStrengthRotationResult } from '../trading/strategies/swing-relative-strength-rotation.ts';
-import { detectSwingTrendContinuation, type SwingTrendContinuationInput, type SwingTrendContinuationResult } from '../trading/strategies/swing-trend-continuation.ts';
-import { detectSwingVolatilityContractionExpansion, type SwingVolatilityContractionExpansionInput, type SwingVolatilityContractionExpansionResult } from '../trading/strategies/swing-volatility-contraction-expansion.ts';
-
-import { getStrategyDefinition, listStrategyDefinitions } from '../trading/strategies/catalog.ts';
-import { StrategyPerformanceService, type PersistedStrategyOutcome } from '../trading/strategy-performance.ts';
-import type { PosteriorResult } from '../trading/strategy-statistics.ts';
-import { selectOpportunities, type OpportunityCandidate, type RankedOpportunity } from '../trading/opportunity-ranking.ts';
-import { detectMarketRegime, type MarketRegimeResult, type RegimeBar } from '../trading/market-regime.ts';
-import { SurveillanceEngine, type DetectionContract, type StrategyAlert, type SurveillanceEvent } from '../trading/surveillance.ts';
-import { CANONICAL_SURVEILLANCE_CONTRACTS } from '../trading/strategies/surveillance-registry.ts';
-import { qualifyStrategyAlert, type AlertQualificationInput, type AlertQualificationResult } from '../trading/alert-qualification.ts';
-import type { SurveillanceEventJournal } from '../trading/surveillance-journal.ts';
+import type { AsseRuntimeServices, StrategyDomainPort } from './domain.ts';
+import type { DomainRegistry } from './registration.ts';
+import type { StrategyPerformanceService, PersistedStrategyOutcome } from './domain-services.ts';
+import type { PosteriorResult } from './domain-services.ts';
+import type { OpportunityCandidate, RankedOpportunity, MarketRegimeResult, RegimeBar } from './domain-services.ts';
+import {
+  type DetectionContract,
+  type StrategyAlert,
+  type SurveillanceEvent,
+} from './domain-services.ts';
+import {
+  type TemporalInvalidationFilter,
+  type TemporalSequenceMatch,
+  type TemporalSequencePattern,
+  type TemporalSequenceSnapshot,
+} from './domain-services.ts';
+import {
+  type CadenceTaskInput,
+  type SurveillanceCadencePlan,
+  type SurveillanceCadencePolicy,
+  type SurveillanceCycleRequest,
+  type SurveillanceCycleResult,
+} from './domain-services.ts';
+import type { AlertQualificationInput, AlertQualificationResult } from './domain-services.ts';
+import type { SurveillanceEventJournal } from './domain-services.ts';
+import {
+  type AlertLifecycleState,
+  type AlertQueryFilter,
+  type StrategyAlertRecord,
+  type StrategyAlertRepository,
+} from './domain-services.ts';
+import type { ContractDerivedFeatureGraph } from './domain-services.ts';
+import type {
+  FeatureInvalidationResult,
+  FeatureProvenance,
+  FeatureReadResult,
+} from './domain-services.ts';
+import {
+  type ManagedPositionRecord,
+  type PositionQuoteInput,
+  type PositionQuoteUpdate,
+  type PositionRepository,
+  type RegisterPositionInput,
+} from './domain-services.ts';
+import {
+  type VerifiedExecutionCostRequest,
+  type VerifiedExecutionCostResult,
+  type VerifiedFeeSchedule,
+} from './domain-services.ts';
+import {
+  type AccountRepository,
+  type OrderExecutionAdapter,
+  type OrderExecutionUpdate,
+  type OrderQueryFilter,
+  type OrderRecoveryResult,
+  type OrderRepository,
+  type ReconcileOrderResult,
+  type RegisterAccountInput,
+  type SubmitOrderInput,
+  type SubmitOrderResult,
+  type TradingAccountRecord,
+  type TradingOrderRecord,
+} from './domain-services.ts';
+import type { VerifiedFeeScheduleRegistry } from './domain-services.ts';
 import { createCanonicalWorkflowSystem, type WorkflowRegistry } from '../execution/pipelines.ts';
 import type { SopDefinition, SopRegistry } from '../execution/sop.ts';
 import { validateSopWorkflowLinks } from '../execution/sop.ts';
@@ -162,6 +115,28 @@ import {
 } from '../resources/mcp.ts';
 import type { ResourceRegistry } from '../resources/registry.ts';
 import {
+  createModelRegistry,
+  type ModelDefinition,
+  type ModelRegistry,
+} from '../resources/models.ts';
+import {
+  createProviderRegistry,
+  type ModelProviderDefinition,
+  type ProviderRegistry,
+} from '../resources/providers.ts';
+import {
+  createModelRouter,
+  type ModelRouter,
+  type ModelRoutingDecision,
+  type ModelRoutingRequest,
+} from '../resources/routing.ts';
+import {
+  SelectiveInferenceCoordinator,
+  type SelectiveInferenceAuditEvent,
+  type SelectiveInferenceRequest,
+  type SelectiveInferenceResult,
+} from './selective-inference.ts';
+import {
   OwnerCommandService,
   createOwnerCommandHandlers,
   type OwnerCommandExecutionRef,
@@ -169,9 +144,95 @@ import {
   type OwnerCommandReport,
   type OwnerCommandRequest,
 } from './owner-commands.ts';
+import type { AdapterAuthorization } from '../../adapters/contracts.ts';
+import type { HermesAdapter, HermesMessage, HermesTurnResult } from '../../adapters/hermes/adapter.ts';
+import type { DiscordAdapter, DiscordMessage } from '../../adapters/discord/adapter.ts';
+import type { McpAdapter, McpCallResult } from '../../adapters/mcp/adapter.ts';
+import type { ModelInferenceResult, ProviderAdapter, ProviderMessage } from '../../adapters/providers/adapter.ts';
+import type { SupabaseStateAdapter } from '../../adapters/supabase/adapter.ts';
 
 export interface RuntimeStateStore {
   save(record: StateWrite<unknown>, expectedVersion: number | null): Promise<StateRecord<unknown>>;
+}
+
+export interface RuntimeAdapters {
+  hermes?: HermesAdapter;
+  discord?: DiscordAdapter;
+  mcp?: McpAdapter;
+  provider?: ProviderAdapter;
+  supabase?: SupabaseStateAdapter;
+}
+
+export type RuntimeAdapterKind = 'hermes' | 'discord' | 'mcp' | 'provider' | 'supabase';
+
+export interface RuntimeAdapterAuditEvent {
+  kind: 'adapter';
+  adapter: RuntimeAdapterKind;
+  operation: string;
+  tenantId: string;
+  positionId: string;
+  jurisdiction: string;
+  capability: string;
+  allowed: boolean;
+  completed: boolean;
+  decisionId: string;
+  reasons: readonly string[];
+  outcome: 'DENIED' | 'COMPLETED' | 'FAILED' | 'TIMEOUT';
+  error?: string;
+  occurredAt: number;
+}
+
+export interface RuntimeAdapterResult<T> {
+  allowed: boolean;
+  completed: boolean;
+  decisionId: string;
+  reasons: string[];
+  result?: T;
+  error?: string;
+}
+
+export interface RuntimeAgentInvocation {
+  positionId: string;
+  jurisdiction: string;
+  assignmentId: string;
+  context: ProgressiveCompiledContext;
+  messages: readonly HermesMessage[];
+  maxTurns?: number;
+  correlationId?: string;
+  timeoutMs?: number;
+  now?: number;
+}
+
+export interface RuntimeModelInvocation {
+  positionId: string;
+  jurisdiction: string;
+  providerId: string;
+  modelId: string;
+  messages: readonly ProviderMessage[];
+  maxOutputTokens?: number;
+  temperature?: number;
+  correlationId?: string;
+  timeoutMs?: number;
+  now?: number;
+}
+
+export interface RuntimeCommunicationRequest {
+  positionId: string;
+  jurisdiction: string;
+  channelId: string;
+  content: string;
+  correlationId?: string;
+  now?: number;
+}
+
+export interface RuntimeMcpInvocation {
+  positionId: string;
+  jurisdiction: string;
+  serverId: string;
+  toolName: string;
+  capability: string;
+  arguments: Record<string, unknown>;
+  now?: number;
 }
 
 export interface HpccRuntimeOptions {
@@ -180,9 +241,30 @@ export interface HpccRuntimeOptions {
   contextSources: readonly ContextSourceDefinition[];
   countTokens: TokenCounter;
   stateStore?: RuntimeStateStore;
+  adapters?: RuntimeAdapters;
+  adapterAudit?: (event: RuntimeAdapterAuditEvent) => void;
   strategyPerformance?: StrategyPerformanceService;
+  /** Tenant domain pack supplying strategy detectors and contracts; the core stays domain-neutral. */
+  strategyDomain?: StrategyDomainPort;
+  /** Explicit domain composition registry. The strategyDomain option is retained for compatibility. */
+  domainRegistry?: DomainRegistry<StrategyDomainPort>;
+  /** Concrete ASSE services for isolated composition/tests; production composition should register them on the domain. */
+  runtimeServices?: AsseRuntimeServices;
+  positionRepository?: PositionRepository;
+  accounts?: AccountRepository;
+  orders?: OrderRepository;
+  orderExecution?: OrderExecutionAdapter;
+  feeSchedules?: VerifiedFeeScheduleRegistry | readonly VerifiedFeeSchedule[];
   surveillance?: { contracts: readonly DetectionContract[]; maxEvents: number };
   surveillanceJournal?: SurveillanceEventJournal;
+  strategyAlerts?: StrategyAlertRepository;
+  featureGraph?: ContractDerivedFeatureGraph;
+  sequencePatterns?: readonly TemporalSequencePattern[];
+  cadencePolicy?: Partial<SurveillanceCadencePolicy>;
+  models?: ModelRegistry | readonly ModelDefinition[];
+  providers?: ProviderRegistry | readonly ModelProviderDefinition[];
+  modelRouter?: ModelRouter;
+  selectiveInferenceAudit?: (event: SelectiveInferenceAuditEvent) => void;
   workflowRepository?: WorkflowRunRepository;
   workflowRegistry?: WorkflowRegistry;
   sopRegistry?: SopRegistry;
@@ -196,6 +278,7 @@ export interface HpccRuntimeOptions {
   resources?: ResourceRegistry;
   policies?: PolicyRegistry;
   restrictions?: RestrictionRegistry;
+  executionProfile?: 'isolated-test' | 'production';
   approvals?: ApprovalLedger;
   delegations?: DelegationRegistry;
   capabilityHandlers?: Readonly<Record<string, CapabilityHandler>>;
@@ -206,6 +289,10 @@ export interface RuntimeOpportunityInput extends Omit<OpportunityCandidate, 'pos
   marketRegime?: string;
 }
 export interface RuntimeOutcomeInput extends Omit<PersistedStrategyOutcome, 'tenantId'> {}
+export interface RuntimeVerifiedCostRequest extends Omit<VerifiedExecutionCostRequest, 'feeSchedules' | 'brokers' | 'assets'> {}
+export interface RuntimeVerifiedAlertQualificationRequest
+  extends Omit<AlertQualificationInput, 'posterior' | 'cost'>,
+    Omit<VerifiedExecutionCostRequest, 'feeSchedules' | 'brokers' | 'assets' | 'entry' | 'stop' | 'quantity' | 'instrument'> {}
 
 export type ReadinessState = 'READY' | 'DEGRADED' | 'BLOCKED';
 export type RuntimeDependencyState = 'READY' | 'DEGRADED' | 'BLOCKED';
@@ -257,215 +344,41 @@ export interface OwnerInterventionResult {
   recovery?: WorkflowRecoveryReport;
 }
 
-export type RuntimeStrategyInput =
-  | AdaptiveInput
-  | BreakoutInput
-  | DcaInput
-  | ElliottWaveInput
-  | FibonacciInput
-  | GridInput
-  | PivotPointInput
-  | TrendFollowingInput
-  | TurtleInput
-  | BidAskImbalanceInput
-  | OptionsDeltaGammaInput
-  | LinearRegressionTrendInput
-  | KeltnerReversionInput
-  | IvRankPercentileInput
-  | BollingerBandReversionInput
-  | LongCallsPutsInput
-  | MeanReversionModelInput
-  | MaDeviationReversionInput
-  | OptionsMomentumInput
-  | QuantPairsTradingInput
-  | BidAskDepthImbalanceInput
-  | VwapReversionInput
-  | ZscoreReversion078Input
-  | OrderFlowDivergenceInput
-  | LargeTradeClusterInput
-  | LiquidityAbsorptionInput
-  | LiquiditySweepInput
-  | VolumeDeltaInput
-  | FailedBreakoutInput
-  | ScalpMeanReversionInput
-  | MicroPullbackInput
-  | MomentumContinuationInput
-  | OpeningRangeInput
-  | BollingerBandScalpingInput
-  | EmaCrossoverScalpingInput
-  | MomentumScalpingInput
-  | RsiScalpingInput
-  | MarketProfileInput
-  | VolumeProfileInput
-  | CumulativeVolumeDeltaInput
-  | ExecutionCostInput
-  | LiquidityDetectionInput
-  | OrderBookImbalanceInput
-  | OrderBookPressureInput
-  | SpreadDynamicsInput
-  | TradeFlowImbalanceInput
-  | MicroVolumeDeltaInput
-  | ImpliedVolatilityAnalysisInput
-  | ThetaDecayInput
-  | VegaExposureInput
-  | VolatilitySkewAndTermStructureInput
-  | PutCallRatioInput
-  | AutoregressiveModelInput
-  | QuantCointegrationInput
-  | QuantCrossSectionalRelativeStrengthInput
-  | QuantGarchVolatilityModelInput
-  | QuantKalmanFilterInput
-  | MomentumRankingInput
-  | StatisticalArbitrageInput
-  | ZscoreStationarityInput
-  | VwapReclaimInput
-  | SniperFailedBreakoutReversalInput
-  | SniperLiquiditySweepReclaimInput
-  | SniperMultiTimeframeConfluenceInput
-  | SniperSupportResistanceRejectionInput
-  | SniperVolatilityCompressionBreakoutInput
-  | StratBreakoutDonchianInput
-  | StratBreakoutHighLowInput
-  | StratBreakoutLiquiditySweepInput
-  | BreakoutMomentumAccelInput
-  | BreakoutRangeCompressionInput
-  | BreakoutSrInput
-  | BreakoutStopRunInput
-  | BreakoutVolExpansionInput
-  | BreakoutVolumeConfirmedInput
-  | MomMacdCrossInput
-  | MomRocInput
-  | MomRsiTrendInput
-  | MrCointegrationInput
-  | PairsMeanReversionInput
-  | RsiDivergenceMeanReversionInput
-  | StatisticalSpreadReversionInput
-  | OrderFlowScalpingInput
-  | ScalpSpreadCaptureInput
-  | ScalpSrInput
-  | ScalpVolumeSpikeInput
-  | TrendAdxDmiInput
-  | TrendDonchianInput
-  | TrendIchimokuCloudInput
-  | TrendPsarInput
-  | TrendSupertrendInput
-  | VolBbSqueezeInput
-  | VolBreakoutInput
-  | VolContractionInput
-  | VolRegimeInput
-  | SwingBreakoutRetestInput
-  | SwingMeanReversionInput
-  | SwingMultitimeframeMomentumInput
-  | SwingRelativeStrengthRotationInput
-  | SwingTrendContinuationInput
-  | SwingVolatilityContractionExpansionInput;
-export type RuntimeStrategyResult =
-  | AdaptiveResult
-  | BreakoutResult
-  | DcaResult
-  | ElliottWaveResult
-  | FibonacciResult
-  | GridResult
-  | PivotPointResult
-  | TrendFollowingResult
-  | TurtleResult
-  | BidAskImbalanceResult
-  | OptionsDeltaGammaResult
-  | LinearRegressionTrendResult
-  | KeltnerReversionResult
-  | IvRankPercentileResult
-  | BollingerBandReversionResult
-  | LongCallsPutsResult
-  | MeanReversionModelResult
-  | MaDeviationReversionResult
-  | OptionsMomentumResult
-  | QuantPairsTradingResult
-  | BidAskDepthImbalanceResult
-  | VwapReversionResult
-  | ZscoreReversion078Result
-  | OrderFlowDivergenceResult
-  | LargeTradeClusterResult
-  | LiquidityAbsorptionResult
-  | LiquiditySweepResult
-  | VolumeDeltaResult
-  | FailedBreakoutResult
-  | ScalpMeanReversionResult
-  | MicroPullbackResult
-  | MomentumContinuationResult
-  | OpeningRangeResult
-  | BollingerBandScalpingResult
-  | EmaCrossoverScalpingResult
-  | MomentumScalpingResult
-  | RsiScalpingResult
-  | MarketProfileResult
-  | VolumeProfileResult
-  | CumulativeVolumeDeltaResult
-  | ExecutionCostResult
-  | LiquidityDetectionResult
-  | OrderBookImbalanceResult
-  | OrderBookPressureResult
-  | SpreadDynamicsResult
-  | TradeFlowImbalanceResult
-  | MicroVolumeDeltaResult
-  | ImpliedVolatilityAnalysisResult
-  | ThetaDecayResult
-  | VegaExposureResult
-  | VolatilitySkewAndTermStructureResult
-  | PutCallRatioResult
-  | AutoregressiveModelResult
-  | QuantCointegrationResult
-  | QuantCrossSectionalRelativeStrengthResult
-  | QuantGarchVolatilityModelResult
-  | QuantKalmanFilterResult
-  | MomentumRankingResult
-  | StatisticalArbitrageResult
-  | ZscoreStationarityResult
-  | VwapSignal
-  | SniperFailedBreakoutReversalResult
-  | SniperLiquiditySweepReclaimResult
-  | SniperMultiTimeframeConfluenceResult
-  | SniperSupportResistanceRejectionResult
-  | SniperVolatilityCompressionBreakoutResult
-  | StratBreakoutDonchianResult
-  | StratBreakoutHighLowResult
-  | StratBreakoutLiquiditySweepResult
-  | BreakoutMomentumAccelResult
-  | BreakoutRangeCompressionResult
-  | BreakoutSrResult
-  | BreakoutStopRunResult
-  | BreakoutVolExpansionResult
-  | BreakoutVolumeConfirmedResult
-  | MomMacdCrossResult
-  | MomRocResult
-  | MomRsiTrendResult
-  | MrCointegrationResult
-  | PairsMeanReversionResult
-  | RsiDivergenceMeanReversionResult
-  | StatisticalSpreadReversionResult
-  | OrderFlowScalpingResult
-  | ScalpSpreadCaptureResult
-  | ScalpSrResult
-  | ScalpVolumeSpikeResult
-  | TrendAdxDmiResult
-  | TrendDonchianResult
-  | TrendIchimokuCloudResult
-  | TrendPsarResult
-  | TrendSupertrendResult
-  | VolBbSqueezeResult
-  | VolBreakoutResult
-  | VolContractionResult
-  | VolRegimeResult
-  | SwingBreakoutRetestResult
-  | SwingMeanReversionResult
-  | SwingMultitimeframeMomentumResult
-  | SwingRelativeStrengthRotationResult
-  | SwingTrendContinuationResult
-  | SwingVolatilityContractionExpansionResult;
+export type RuntimeStrategyInput = unknown;
+export type RuntimeStrategyResult = { status?: string; strategyId?: string; direction?: string; [key: string]: any };
 
 export interface HpccRuntime {
   health(): RuntimeHealth;
   ingestSurveillanceEvent(positionId: string, jurisdiction: string, event: SurveillanceEvent): Promise<readonly StrategyAlert[]>;
   recoverSurveillance(positionId: string, jurisdiction: string): Promise<{ replayed: number; alerts: number }>;
+  listActiveAlerts(positionId: string, jurisdiction: string, filter?: AlertQueryFilter): Promise<StrategyAlertRecord[]>;
+  transitionAlert(positionId: string, jurisdiction: string, alertId: string, nextState: AlertLifecycleState, reason: string, options?: { now?: number; evidence?: Readonly<Record<string, unknown>> }): Promise<StrategyAlertRecord>;
+  expireAlerts(positionId: string, jurisdiction: string, now: number, filter?: AlertQueryFilter): Promise<StrategyAlertRecord[]>;
+  planSurveillanceCadence(positionId: string, jurisdiction: string, request: {
+    now: number;
+    instruments: readonly string[];
+    policy?: Partial<SurveillanceCadencePolicy>;
+  }): Promise<SurveillanceCadencePlan>;
+  runSurveillanceCycle(positionId: string, jurisdiction: string, request: SurveillanceCycleRequest): Promise<SurveillanceCycleResult>;
+  registerTemporalSequencePattern(positionId: string, jurisdiction: string, pattern: TemporalSequencePattern): void;
+  invalidateTemporalSequences(positionId: string, jurisdiction: string, filter?: TemporalInvalidationFilter, reason?: string): number;
+  temporalCepSnapshot(positionId: string, jurisdiction: string): Promise<TemporalSequenceSnapshot & { executionAuthorized: false }>;
+  processQualifiedAlert(request: SelectiveInferenceRequest): Promise<SelectiveInferenceResult>;
+  routeModel(request: ModelRoutingRequest): ModelRoutingDecision;
+  selectiveInferenceAuditLog(): SelectiveInferenceAuditEvent[];
+  selectiveInferenceDiagnostics(): {
+    modelsConfigured: boolean;
+    providersConfigured: boolean;
+    routerConfigured: boolean;
+    auditEvents: number;
+  };
+  readSurveillanceFeature(positionId: string, jurisdiction: string, scopeId: string, featureId: string, options?: { now?: number; maxAgeMs?: number }): FeatureReadResult;
+  surveillanceFeatureSnapshot(positionId: string, jurisdiction: string, scopeId: string): {
+    values: Record<string, unknown>;
+    provenance: Record<string, FeatureProvenance>;
+  };
+  featureGraphDiagnostics(positionId: string, jurisdiction: string): { contracts: number; features: number; computed: number; external: number };
+  invalidateSurveillanceFeature(positionId: string, jurisdiction: string, scopeId: string, featureIds: readonly string[], reason?: string): FeatureInvalidationResult;
   compileAssignment(assignment: ContextAssignment): ProgressiveCompiledContext;
   compileProgressiveAssignment(assignment: ContextAssignment): ProgressiveCompiledContext;
   contextDiagnostics(): ContextEngineDiagnostics;
@@ -480,6 +393,18 @@ export interface HpccRuntime {
   strategyPosterior(positionId: string, jurisdiction: string, accountId: string, strategyId: string, marketRegime?: string): Promise<PosteriorResult>;
   rankOpportunities(positionId: string, jurisdiction: string, accountId: string, candidates: readonly RuntimeOpportunityInput[], limits: { maxPositions: number; maxPerInstrument: number }): Promise<{ ranked: RankedOpportunity[]; selected: RankedOpportunity[] }>;
   qualifyAlert(positionId: string, jurisdiction: string, accountId: string, input: Omit<AlertQualificationInput, 'posterior'>): Promise<AlertQualificationResult>;
+  estimateVerifiedExecutionCosts(positionId: string, jurisdiction: string, request: RuntimeVerifiedCostRequest): VerifiedExecutionCostResult;
+  qualifyAlertWithVerifiedCosts(positionId: string, jurisdiction: string, accountId: string, request: RuntimeVerifiedAlertQualificationRequest): Promise<AlertQualificationResult>;
+  registerTradingAccount(positionId: string, jurisdiction: string, input: Omit<RegisterAccountInput, 'tenantId'>): Promise<TradingAccountRecord>;
+  getTradingAccount(positionId: string, jurisdiction: string, accountId: string): Promise<TradingAccountRecord | null>;
+  submitTradingOrder(positionId: string, jurisdiction: string, input: Omit<SubmitOrderInput, 'tenantId'>): Promise<SubmitOrderResult>;
+  getTradingOrder(positionId: string, jurisdiction: string, orderId: string): Promise<TradingOrderRecord | null>;
+  listTradingOrders(positionId: string, jurisdiction: string, filter?: OrderQueryFilter): Promise<TradingOrderRecord[]>;
+  reconcileTradingOrder(positionId: string, jurisdiction: string, orderId: string, report: OrderExecutionUpdate): Promise<ReconcileOrderResult>;
+  cancelTradingOrder(positionId: string, jurisdiction: string, orderId: string, options: { reason: string; now?: number }): Promise<ReconcileOrderResult>;
+  recoverTradingState(positionId: string, jurisdiction: string, options: { now: number; timeoutMs: number }): Promise<OrderRecoveryResult>;
+  registerPositionFromFill(positionId: string, jurisdiction: string, input: Omit<RegisterPositionInput, 'tenantId'>): Promise<ManagedPositionRecord>;
+  applyPositionQuote(positionId: string, jurisdiction: string, input: Omit<PositionQuoteInput, 'tenantId'>): Promise<PositionQuoteUpdate[]>;
   compileAndPersistAssignment(assignment: ContextAssignment): Promise<{ context: ProgressiveCompiledContext; record: StateRecord<unknown> }>;
   listSops(): SopDefinition[];
   resolveSop(idOrAction: string): SopDefinition | null;
@@ -504,6 +429,19 @@ export interface HpccRuntime {
     dispatchAuditEvents: number;
     resourceRegistries: number;
   };
+  adapterDiagnostics(): {
+    hermes: boolean;
+    discord: boolean;
+    mcp: boolean;
+    provider: boolean;
+    supabase: boolean;
+    auditEvents: number;
+  };
+  adapterAuditLog(): RuntimeAdapterAuditEvent[];
+  invokeAgent(request: RuntimeAgentInvocation): Promise<RuntimeAdapterResult<HermesTurnResult>>;
+  invokeModel(request: RuntimeModelInvocation): Promise<RuntimeAdapterResult<ModelInferenceResult>>;
+  sendCommunication(request: RuntimeCommunicationRequest): Promise<RuntimeAdapterResult<DiscordMessage>>;
+  invokeMcpTool(request: RuntimeMcpInvocation): Promise<RuntimeAdapterResult<McpCallResult>>;
   resourceDiagnostics(): {
     assets: number | null;
     brokers: number | null;
@@ -540,6 +478,11 @@ function resolveRuntimeAuthority(organization: OrganizationGraph, positionId: st
   return resolveEffectiveAuthority(organization, positionId);
 }
 
+function requireAsseService<T>(service: T | null, name: string): T {
+  if (service === null) throw new Error(`${name} domain service is not configured`);
+  return service;
+}
+
 function normalizeAssets(value: HpccRuntimeOptions['assets']): AssetRegistry | null {
   if (value === undefined) return null;
   return Array.isArray(value) ? createAssetRegistry(value) : value as AssetRegistry;
@@ -555,6 +498,25 @@ function normalizeMcp(value: HpccRuntimeOptions['mcp']): McpRegistry | null {
   if (typeof (value as McpRegistry).discover === 'function') return value as McpRegistry;
   const input = value as { servers: readonly McpServerDefinition[]; tools: readonly McpToolDefinition[] };
   return createMcpRegistry(input.servers, input.tools);
+}
+
+function normalizeModels(value: HpccRuntimeOptions['models']): ModelRegistry | null {
+  if (value === undefined) return null;
+  if (Array.isArray(value)) return createModelRegistry(value);
+  const registry = value as ModelRegistry;
+  if (typeof registry.get === 'function' && typeof registry.list === 'function') return registry;
+  throw new Error('invalid model registry');
+}
+
+function normalizeProviders(value: HpccRuntimeOptions['providers']): ProviderRegistry | null {
+  if (value === undefined) return null;
+  if (Array.isArray(value)) return createProviderRegistry(value);
+  const registry = value as ProviderRegistry;
+  if (typeof registry.get === 'function' && typeof registry.list === 'function' &&
+      typeof registry.isEligible === 'function') {
+    return registry;
+  }
+  throw new Error('invalid provider registry');
 }
 
 function wrapOwnerPortsWithResources(
@@ -596,6 +558,7 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
     throw new Error('runtime context sources and token counter are required');
   }
   const positions = new Map(options.organization.positions.map((position) => [position.id, position]));
+  const stateStore: RuntimeStateStore | undefined = options.stateStore ?? options.adapters?.supabase;
   const contextEngine = new ContextEngine({
     sources: options.contextSources,
     countTokens: options.countTokens,
@@ -604,120 +567,67 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
   const assetRegistry = normalizeAssets(options.assets);
   const brokerIndex = normalizeBrokers(options.brokers);
   const mcpRegistry = normalizeMcp(options.mcp);
+  const modelRegistry = normalizeModels(options.models);
+  const providerRegistry = normalizeProviders(options.providers);
+  const modelRouter = options.modelRouter ?? (modelRegistry === null ? null : createModelRouter({
+    models: modelRegistry,
+    ...(providerRegistry === null ? {} : { providers: providerRegistry }),
+  }));
   const resourceRegistry = options.resources ?? null;
   const configuredResourceRegistries = [assetRegistry, brokerIndex, mcpRegistry, resourceRegistry]
     .filter((registry) => registry !== null).length;
   const ownerCommandPorts = options.ownerCommandPorts
     ? wrapOwnerPortsWithResources(options.ownerCommandPorts, assetRegistry, brokerIndex)
     : undefined;
-  const surveillance = new SurveillanceEngine(options.surveillance ?? {
-    contracts: CANONICAL_SURVEILLANCE_CONTRACTS,
+  const strategyDomain = options.strategyDomain ?? options.domainRegistry?.list().find((domain) => domain.domainId === 'stratagem-trader') ?? null;
+  const domainServices = options.runtimeServices ?? strategyDomain?.runtimeServices ?? null;
+  const surveillanceContracts = options.surveillance?.contracts ?? strategyDomain?.surveillanceContracts ?? [];
+  const surveillance = domainServices === null ? null : new domainServices.SurveillanceEngine(options.surveillance ?? {
+    contracts: surveillanceContracts,
     maxEvents: 10_000,
   });
-  const catalog = listStrategyDefinitions();
-  const testedStrategyIds = new Set([
-    'adv_adaptive_moving_averages',
-    'adv_breakout_continuation',
-    'adv_dca',
-    'adv_elliott_wave_analysis',
-    'adv_grid_trading',
-    'adv_fibonacci_retracement',
-    'adv_pivot_point_strategies',
-    'adv_trend_following',
-    'adv_turtle_trading',
-    'micro_bid_ask_imbalance',
-    'opt_delta_and_gamma_analysis',
-    'quant_linear_regression',
-    'strat_mr_keltner',
-    'opt_iv_rank_percentile',
-    'strat_mr_bbands',
-    'opt_long_calls_puts',
-    'quant_mean_reversion_model',
-    'strat_mr_ma_deviation',
-    'opt_options_momentum',
-    'quant_pairs_trading',
-    'orderflow_bid_ask_imbalance',
-    'strat_mr_vwap',
-    'strat_mr_zscore',
-    'orderflow_divergence',
-    'orderflow_large_trade',
-    'orderflow_liquidity_absorption',
-    'orderflow_liquidity_sweep',
-    'orderflow_volume_delta',
-    'scalp_failed_breakout',
-    'scalp_mean_reversion',
-    'scalp_micro_pullback',
-    'scalp_momentum_continuation',
-    'scalp_orb_breakout',
-    'strat_scalp_bbands',
-    'strat_scalp_ema_cross',
-    'strat_scalp_momentum',
-    'strat_scalp_rsi',
-    'adv_market_profile',
-    'adv_volume_profile',
-    'micro_cumulative_volume_delta',
-    'micro_execution_cost_estimation',
-    'micro_liquidity_detection',
-    'micro_order_book_imbalance',
-    'micro_order_book_pressure',
-    'micro_spread_dynamics',
-    'micro_trade_flow_imbalance',
-    'micro_volume_delta',
-    'opt_implied_volatility_analysis',
-    'opt_theta_decay',
-    'opt_vega_exposure',
-    'opt_volatility_skew_and_term_structure',
-    'opt_volume_oi_put_call',
-    'quant_autoregressive_model',
-    'quant_cointegration',
-    'quant_cross_sectional_relative_strength',
-    'quant_garch_volatility_model',
-    'quant_kalman_filter',
-    'quant_momentum_ranking',
-    'quant_statistical_arbitrage',
-    'quant_zscore_stationarity',
-    'scalp_vwap_reclaim',
-    'sniper_failed_breakout_reversal',
-    'sniper_liquidity_sweep_reclaim',
-    'sniper_multitimeframe_confluence',
-    'sniper_support_resistance_rejection',
-    'sniper_volatility_compression_breakout',
-    'strat_breakout_donchian',
-    'strat_breakout_high_low',
-    'strat_breakout_liquidity_sweep',
-    'strat_breakout_momentum_accel',
-    'strat_breakout_range_compression',
-    'strat_breakout_sr',
-    'strat_breakout_stop_run',
-    'strat_breakout_vol_expansion',
-    'strat_breakout_volume_confirmed',
-    'strat_mom_macd_cross',
-    'strat_mom_roc',
-    'strat_mom_rsi_trend',
-    'strat_mr_cointegration',
-    'strat_mr_pairs',
-    'strat_mr_rsi_div',
-    'strat_mr_stat_spread',
-    'strat_scalp_order_flow',
-    'strat_scalp_spread_capture',
-    'strat_scalp_sr',
-    'strat_scalp_volume_spike',
-    'strat_trend_adx_dmi',
-    'strat_trend_donchian',
-    'strat_trend_ichimoku_cloud',
-    'strat_trend_psar',
-    'strat_trend_supertrend',
-    'strat_vol_bb_squeeze',
-    'strat_vol_breakout',
-    'strat_vol_contraction',
-    'strat_vol_regime',
-    'swing_breakout_retest',
-    'swing_mean_reversion',
-    'swing_multitimeframe_momentum',
-    'swing_relative_strength_rotation',
-    'swing_trend_continuation',
-    'swing_volatility_contraction_expansion'
-  ]);
+  const featureGraph = options.featureGraph ?? (domainServices === null ? null : new domainServices.ContractDerivedFeatureGraph(surveillanceContracts));
+  const positionTracker = options.positionRepository && options.strategyPerformance && domainServices !== null
+    ? new domainServices.PositionOutcomeTracker({ repository: options.positionRepository, performance: options.strategyPerformance })
+    : null;
+  const feeScheduleRegistry = options.feeSchedules === undefined
+    ? null
+    : domainServices === null
+      ? null
+      : typeof (options.feeSchedules as VerifiedFeeScheduleRegistry).get === 'function'
+        && typeof (options.feeSchedules as VerifiedFeeScheduleRegistry).list === 'function'
+        ? options.feeSchedules
+        : new domainServices.VerifiedFeeScheduleRegistry(options.feeSchedules as readonly VerifiedFeeSchedule[]);
+  const accountLedger = options.accounts && domainServices !== null ? new domainServices.AccountLedger({ repository: options.accounts }) : null;
+  const orderLifecycle = options.orders && options.accounts && options.orderExecution && domainServices !== null
+    ? new domainServices.OrderLifecycle({
+      orders: options.orders,
+      accounts: options.accounts,
+      execution: options.orderExecution,
+      ...(accountLedger === null ? {} : { accountLedger }),
+    })
+    : null;
+  const resolveVerifiedCostsInternal = (request: RuntimeVerifiedCostRequest): VerifiedExecutionCostResult => {
+    if (!domainServices || !feeScheduleRegistry) return { ok: false, reason: 'fee_schedule_missing' };
+    if (!brokerIndex) return { ok: false, reason: 'broker_not_found' };
+    if (!assetRegistry) return { ok: false, reason: 'asset_not_registered' };
+    return domainServices.resolveVerifiedExecutionCosts({
+      ...request,
+      feeSchedules: feeScheduleRegistry,
+      brokers: brokerIndex,
+      assets: assetRegistry,
+    });
+  };
+  const alertLifecycle = options.strategyAlerts && domainServices !== null
+    ? new domainServices.StrategyAlertLifecycle({ repository: options.strategyAlerts })
+    : null;
+  const temporalCep = domainServices === null ? null : new domainServices.TemporalSequenceEngine({
+    patterns: options.sequencePatterns ?? [],
+    maxEvents: options.surveillance?.maxEvents ?? 10_000,
+  });
+  const cadenceLastEvaluated = new Map<string, number>();
+  const catalog = strategyDomain?.listDefinitions() ?? [];
+  const testedStrategyIds = new Set(strategyDomain?.testedStrategyIds() ?? []);
   const implemented = catalog.filter((entry) => entry.status === 'INTEGRATED').length;
   const runtimeIntegrated = implemented;
   const strategyCatalog = {
@@ -725,7 +635,7 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
     cataloged: catalog.length,
     registeredStrategies: catalog.length,
     executableDetectors: implemented,
-    surveillanceBoundDetectors: CANONICAL_SURVEILLANCE_CONTRACTS.length,
+    surveillanceBoundDetectors: surveillanceContracts.length,
     runtimeIntegratedDetectors: runtimeIntegrated,
     independentlyValidatedDetectors: 0,
     endToEndValidatedDetectors: 0,
@@ -759,6 +669,168 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
     auditEvents += 1;
     options.workflowAudit?.(event);
   };
+  const adapterAuditEvents: RuntimeAdapterAuditEvent[] = [];
+  const recordAdapterAudit = (event: Omit<RuntimeAdapterAuditEvent, 'kind' | 'tenantId'>): void => {
+    const recorded: RuntimeAdapterAuditEvent = { kind: 'adapter', tenantId, ...event, reasons: [...event.reasons] };
+    adapterAuditEvents.push(recorded);
+    options.adapterAudit?.(recorded);
+  };
+  const selectiveInferenceAuditEvents: SelectiveInferenceAuditEvent[] = [];
+  const cloneSelectiveInferenceAudit = (event: SelectiveInferenceAuditEvent): SelectiveInferenceAuditEvent => ({
+    ...event,
+    reasons: [...event.reasons],
+    includedSourceIds: [...event.includedSourceIds],
+    excludedSources: event.excludedSources.map((item) => ({ ...item })),
+    attempts: event.attempts.map((attempt) => ({ ...attempt, reasons: [...attempt.reasons] })),
+  });
+  const recordSelectiveInferenceAudit = (event: SelectiveInferenceAuditEvent): void => {
+    const recorded = cloneSelectiveInferenceAudit(event);
+    selectiveInferenceAuditEvents.push(recorded);
+    options.selectiveInferenceAudit?.(cloneSelectiveInferenceAudit(recorded));
+  };
+  const authorizeRuntimeCapability = (
+    positionId: string,
+    jurisdiction: string,
+    capability: string,
+    evaluatedAt: number,
+  ) => {
+    const authorization = authorizeCapability(options.organization, {
+      tenantId, positionId, jurisdiction, capability, approvalRequired: false, now: evaluatedAt,
+    });
+    audit({
+      kind: 'authorization', decisionId: authorization.decisionId, tenantId, positionId, jurisdiction,
+      capability, allowed: authorization.allowed, reasons: authorization.reasons, occurredAt: evaluatedAt,
+    });
+    return authorization;
+  };
+  const authorizeAdapterCall = (
+    positionId: string,
+    jurisdiction: string,
+    capability: string,
+    evaluatedAt: number,
+  ) => authorizeRuntimeCapability(positionId, jurisdiction, capability, evaluatedAt);
+  const adapterAuthorization = (decisionId: string, capability: string): AdapterAuthorization => ({
+    decisionId, capability, allowed: true,
+  });
+  const invokeModelInternal = async (request: RuntimeModelInvocation): Promise<RuntimeAdapterResult<ModelInferenceResult>> => {
+    const adapter = options.adapters?.provider;
+    if (!adapter) throw new Error('provider adapter is not configured');
+    if (!request || typeof request !== 'object') throw new Error('model invocation request is required');
+    const evaluatedAt = request.now ?? Date.now();
+    const capability = 'model:invoke';
+    const authorization = authorizeAdapterCall(request.positionId, request.jurisdiction, capability, evaluatedAt);
+    const base = {
+      allowed: authorization.allowed, completed: false, decisionId: authorization.decisionId,
+      reasons: [...authorization.reasons],
+    };
+    if (!authorization.allowed) {
+      recordAdapterAudit({
+        adapter: 'provider', operation: 'complete', positionId: request.positionId,
+        jurisdiction: request.jurisdiction, capability, allowed: false, completed: false,
+        decisionId: authorization.decisionId, reasons: authorization.reasons, outcome: 'DENIED', occurredAt: evaluatedAt,
+      });
+      return base;
+    }
+    try {
+      const result = await adapter.complete({
+        authorization: adapterAuthorization(authorization.decisionId, capability),
+        providerId: request.providerId,
+        modelId: request.modelId,
+        messages: request.messages,
+        ...(request.maxOutputTokens === undefined ? {} : { maxOutputTokens: request.maxOutputTokens }),
+        ...(request.temperature === undefined ? {} : { temperature: request.temperature }),
+        ...(request.correlationId === undefined ? {} : { correlationId: request.correlationId }),
+        ...(request.timeoutMs === undefined ? {} : { timeoutMs: request.timeoutMs }),
+      });
+      const completed = result.status === 'COMPLETED';
+      recordAdapterAudit({
+        adapter: 'provider', operation: 'complete', positionId: request.positionId,
+        jurisdiction: request.jurisdiction, capability, allowed: true, completed,
+        decisionId: authorization.decisionId, reasons: [], outcome: completed ? 'COMPLETED' : 'FAILED',
+        ...(result.error === undefined ? {} : { error: result.error }), occurredAt: evaluatedAt,
+      });
+      return {
+        ...base, allowed: true, completed, result,
+        ...(result.error === undefined ? {} : { error: result.error }),
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'adapter_call_failed';
+      recordAdapterAudit({
+        adapter: 'provider', operation: 'complete', positionId: request.positionId,
+        jurisdiction: request.jurisdiction, capability, allowed: true, completed: false,
+        decisionId: authorization.decisionId, reasons: [], outcome: 'FAILED', error: message, occurredAt: evaluatedAt,
+      });
+      throw error;
+    }
+  };
+  const sequenceMatchToAlert = (match: TemporalSequenceMatch): StrategyAlert => Object.freeze({
+    alertId: `sequence:${match.patternId}:${match.instrument}:${match.eventIds.at(-1)}`,
+    strategyId: match.strategyId,
+    strategyVersion: match.strategyVersion,
+    instrument: match.instrument,
+    eventId: match.eventIds.at(-1)!,
+    detectedAt: match.completedAt,
+    state: 'TRIGGERED',
+    reason: `sequence:${match.patternId}`,
+    expiresAt: match.expiresAt,
+    evidence: Object.freeze({
+      ...match.evidence,
+      matchId: match.matchId,
+      source: 'temporal_cep',
+      executionAuthorized: false,
+    }),
+    executionAuthorized: false,
+  });
+  const ingestSurveillanceEventInternal = async (
+    event: SurveillanceEvent,
+    optionsForIngest: { journal: boolean },
+  ): Promise<{ alerts: StrategyAlert[]; matches: readonly TemporalSequenceMatch[] }> => {
+    if (optionsForIngest.journal) await options.surveillanceJournal?.append(tenantId, event);
+    const alerts: StrategyAlert[] = [...requireAsseService(surveillance, 'surveillance').ingest(event)];
+    requireAsseService(featureGraph, 'feature graph').updateFromEvent(event);
+    const matches = requireAsseService(temporalCep, 'temporal CEP').ingest(event);
+    for (const match of matches) alerts.push(sequenceMatchToAlert(match));
+    if (alertLifecycle) {
+      for (const alert of alerts) await alertLifecycle.record(tenantId, alert);
+    }
+    return { alerts, matches };
+  };
+  const planSurveillanceCadenceInternal = async (
+    now: number,
+    instruments: readonly string[],
+    policy?: Partial<SurveillanceCadencePolicy>,
+  ): Promise<SurveillanceCadencePlan> => {
+    if (!Array.isArray(instruments) || !instruments.every((instrument) => typeof instrument === 'string' && instrument.trim().length > 0)) {
+      throw new Error('cadence instruments must be non-empty strings');
+    }
+    if (typeof now !== 'number' || !Number.isFinite(now)) throw new Error('cadence timestamp is invalid');
+    const asseServices = requireAsseService(domainServices, 'surveillance cadence');
+    const planner = new asseServices.SurveillanceCadencePlanner({
+      ...(options.cadencePolicy ?? {}),
+      ...(policy ?? {}),
+    });
+    const openPositions = options.positionRepository
+      ? await options.positionRepository.listOpen(tenantId)
+      : [];
+    const protectiveInstruments = [...new Set(openPositions.map((position) => position.instrument))];
+    const uniqueInstruments = [...new Set(instruments)];
+    const tasks: CadenceTaskInput[] = [];
+    for (const instrument of uniqueInstruments) {
+      for (const contract of surveillanceContracts) {
+        const key = `${contract.strategyId}\0${instrument}`;
+        const lastEvaluatedAt = cadenceLastEvaluated.get(key);
+        tasks.push({
+          strategyId: contract.strategyId,
+          instrument,
+          state: requireAsseService(surveillance, 'surveillance').stateFor(contract.strategyId, instrument),
+          eventKinds: contract.eventKinds,
+          ...(contract.maximumLatencyMs === undefined ? {} : { maximumLatencyMs: contract.maximumLatencyMs }),
+          ...(lastEvaluatedAt === undefined ? {} : { lastEvaluatedAt }),
+        });
+      }
+    }
+    return planner.plan({ now, tasks, protectiveInstruments });
+  };
   const workflowExecutor = new WorkflowExecutor({
     organization: options.organization,
     repository: workflowRepository,
@@ -766,6 +838,7 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
     handlers,
     scheduler,
     sops,
+    ...(options.approvals === undefined ? {} : { approvalLedger: options.approvals }),
     audit,
   });
   executionReference.executor = workflowExecutor;
@@ -792,6 +865,7 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
     ...(mcpRegistry === null ? {} : { mcp: mcpRegistry }),
     ...(resourceRegistry === null ? {} : { resources: resourceRegistry }),
     requirePolicy: options.policies !== undefined,
+    executionProfile: options.executionProfile ?? 'isolated-test',
   });
   const recoveryCoordinator = new WorkflowRecoveryCoordinator({
     executor: workflowExecutor,
@@ -806,7 +880,7 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
         initialization: 'READY',
         contextCompilation: contextEngine.listSources().length > 0 ? 'READY' : 'BLOCKED',
         resources: configuredResourceRegistries > 0 ? 'READY' : 'BLOCKED',
-        persistence: options.stateStore ? 'READY' : 'BLOCKED',
+        persistence: stateStore ? 'READY' : 'BLOCKED',
         marketData: 'BLOCKED',
         strategies: strategyCatalog.integrated > 0 ? 'DEGRADED' : 'BLOCKED',
         brokerage: 'BLOCKED',
@@ -837,8 +911,8 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
       if (!position) throw new Error(`unknown position id: ${positionId}`);
       if (!position.jurisdiction.includes(jurisdiction)) throw new Error(`surveillance jurisdiction is not granted to position ${position.id}`);
       if (!position.capabilities.includes('strategy:evaluate')) throw new Error(`position ${position.id} lacks strategy:evaluate capability`);
-      await options.surveillanceJournal?.append(tenantId, event);
-      return surveillance.ingest(event);
+      const result = await ingestSurveillanceEventInternal(event, { journal: true });
+      return result.alerts;
     },
     async recoverSurveillance(positionId, jurisdiction) {
       const position = positions.get(positionId);
@@ -879,12 +953,235 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
             throw new Error('surveillance replay cursor did not advance');
           }
         }
-        for (const event of page.events) alerts += surveillance.ingest(event).length;
+        for (const event of page.events) {
+          const emitted = await ingestSurveillanceEventInternal(event, { journal: false });
+          alerts += emitted.alerts.length;
+        }
         replayed += page.events.length;
         if (!page.nextCursor) break;
         cursor = page.nextCursor;
       }
       return { replayed, alerts };
+    },
+    async listActiveAlerts(positionId, jurisdiction, filter) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:surveillance:read')) {
+        throw new Error('position lacks authorized strategy surveillance read scope');
+      }
+      if (!alertLifecycle) throw new Error('strategy alert lifecycle is not configured');
+      return alertLifecycle.listActive(tenantId, filter);
+    },
+    async transitionAlert(positionId, jurisdiction, alertId, nextState, reason, transitionOptions) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:surveillance:manage')) {
+        throw new Error('position lacks authorized strategy surveillance management scope');
+      }
+      if (!alertLifecycle) throw new Error('strategy alert lifecycle is not configured');
+      return alertLifecycle.transition(tenantId, alertId, nextState, reason, transitionOptions);
+    },
+    async expireAlerts(positionId, jurisdiction, now, filter) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:surveillance:manage')) {
+        throw new Error('position lacks authorized strategy surveillance management scope');
+      }
+      if (!alertLifecycle) throw new Error('strategy alert lifecycle is not configured');
+      return alertLifecycle.expire(tenantId, now, filter);
+    },
+    async planSurveillanceCadence(positionId, jurisdiction, request) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:surveillance:read')) {
+        throw new Error('position lacks authorized strategy surveillance read scope');
+      }
+      if (!request || typeof request !== 'object') throw new Error('surveillance cadence request is required');
+      return planSurveillanceCadenceInternal(request.now, request.instruments, request.policy);
+    },
+    async runSurveillanceCycle(positionId, jurisdiction, request) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:evaluate')) {
+        throw new Error('position lacks authorized strategy:evaluate cycle scope');
+      }
+      if (!request || typeof request !== 'object') throw new Error('surveillance cycle request is required');
+      if (typeof request.acquire !== 'function') throw new Error('surveillance acquisition function is required');
+      const maxTasks = request.maxTasks ?? 100;
+      if (!Number.isSafeInteger(maxTasks) || maxTasks < 1) {
+        throw new Error('surveillance cycle maxTasks must be a positive safe integer');
+      }
+      const plan = await planSurveillanceCadenceInternal(request.now, request.instruments, request.policy);
+      const selected = plan.due.slice(0, maxTasks);
+      const alerts: StrategyAlert[] = [];
+      const tasks: SurveillanceCycleResult['tasks'][number][] = [];
+      const errors: { strategyId: string; instrument: string; error: string }[] = [];
+      let acquiredEvents = 0;
+      for (const task of selected) {
+        const key = `${task.strategyId}\0${task.instrument}`;
+        let acquired: readonly SurveillanceEvent[];
+        try {
+          const raw = await request.acquire({
+            strategyId: task.strategyId,
+            instrument: task.instrument,
+            eventKinds: [...task.eventKinds],
+            dueAt: task.nextDueAt,
+            now: request.now,
+            ...(task.maximumLatencyMs === undefined ? {} : { maximumLatencyMs: task.maximumLatencyMs }),
+          });
+          if (!Array.isArray(raw)) throw new Error('surveillance acquisition must return an array of events');
+          for (const event of raw) {
+            requireAsseService(domainServices, 'surveillance').validateSurveillanceEvent(event);
+            if (!task.eventKinds.includes(event.kind)) {
+              throw new Error(`acquired event kind is not subscribed: ${event.kind}`);
+            }
+          }
+          acquired = raw;
+        } catch (error) {
+          const message = error instanceof Error ? error.message : 'surveillance_acquisition_failed';
+          errors.push({ strategyId: task.strategyId, instrument: task.instrument, error: message });
+          tasks.push({
+            strategyId: task.strategyId, instrument: task.instrument,
+            status: 'FAILED', events: 0, alerts: 0, error: message,
+          });
+          continue;
+        }
+        const taskAlerts: StrategyAlert[] = [];
+        let processed = 0;
+        try {
+          for (const event of acquired) {
+            const result = await ingestSurveillanceEventInternal(event, { journal: true });
+            taskAlerts.push(...result.alerts);
+            processed += 1;
+          }
+          cadenceLastEvaluated.set(key, request.now);
+          alerts.push(...taskAlerts);
+          acquiredEvents += processed;
+          tasks.push({
+            strategyId: task.strategyId,
+            instrument: task.instrument,
+            status: 'ACQUIRED',
+            events: processed,
+            alerts: taskAlerts.length,
+          });
+        } catch (error) {
+          const message = error instanceof Error ? error.message : 'surveillance_ingest_failed';
+          alerts.push(...taskAlerts);
+          acquiredEvents += processed;
+          errors.push({ strategyId: task.strategyId, instrument: task.instrument, error: message });
+          tasks.push({
+            strategyId: task.strategyId, instrument: task.instrument,
+            status: 'FAILED', events: processed, alerts: taskAlerts.length, error: message,
+          });
+        }
+      }
+      return {
+        now: request.now,
+        planned: plan.metrics.totalTasks,
+        due: plan.due.length,
+        attempted: selected.length,
+        acquiredEvents,
+        alerts,
+        tasks,
+        errors,
+        truncated: plan.due.length - selected.length,
+        executionAuthorized: false,
+      };
+    },
+    registerTemporalSequencePattern(positionId, jurisdiction, pattern) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:surveillance:manage')) {
+        throw new Error('position lacks authorized strategy surveillance management scope');
+      }
+      requireAsseService(temporalCep, 'temporal CEP').registerPattern(pattern);
+    },
+    invalidateTemporalSequences(positionId, jurisdiction, filter, reason) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:surveillance:manage')) {
+        throw new Error('position lacks authorized strategy surveillance management scope');
+      }
+      return requireAsseService(temporalCep, 'temporal CEP').invalidate(filter, reason);
+    },
+    async temporalCepSnapshot(positionId, jurisdiction) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:surveillance:read')) {
+        throw new Error('position lacks authorized strategy surveillance read scope');
+      }
+      return { ...requireAsseService(temporalCep, 'temporal CEP').snapshot(), executionAuthorized: false as const };
+    },
+    async processQualifiedAlert(request) {
+      if (!request || typeof request !== 'object') throw new Error('selective inference request is required');
+      const position = positions.get(request.positionId);
+      if (!position) throw new Error(`unknown position id: ${request.positionId}`);
+      const authority = resolveRuntimeAuthority(options.organization, request.positionId);
+      if (!authority.jurisdictions.includes(request.jurisdiction)) {
+        throw new Error(`selective inference jurisdiction is not granted to position ${position.id}`);
+      }
+      const coordinator = new SelectiveInferenceCoordinator({
+        tenantId,
+        authorize: (capability, evaluatedAt) =>
+          authorizeRuntimeCapability(request.positionId, request.jurisdiction, capability, evaluatedAt),
+        ...(alertLifecycle === null ? {} : {
+          getAlert: (alertId: string) => alertLifecycle.get(tenantId, alertId),
+        }),
+        compileContext: (assignment) => contextEngine.compile(assignment),
+        ...(modelRouter === null ? {} : {
+          routeModel: (routingRequest: ModelRoutingRequest) => modelRouter.route(routingRequest),
+        }),
+        hasProviderRegistry: providerRegistry !== null,
+        invokeModel: (invocation) => invokeModelInternal(invocation as RuntimeModelInvocation),
+        audit: recordSelectiveInferenceAudit,
+      });
+      return coordinator.process(request);
+    },
+    routeModel(request) {
+      if (!modelRouter) throw new Error('model router is not configured');
+      if (!request || typeof request !== 'object') throw new Error('model routing request is required');
+      const position = positions.get(request.positionId);
+      if (!position) throw new Error(`unknown position id: ${request.positionId}`);
+      const authority = resolveRuntimeAuthority(options.organization, request.positionId);
+      if (!authority.jurisdictions.includes(request.jurisdiction)) {
+        throw new Error(`routing jurisdiction is not granted to position ${position.id}`);
+      }
+      return modelRouter.route(request);
+    },
+    selectiveInferenceAuditLog() {
+      return selectiveInferenceAuditEvents.map(cloneSelectiveInferenceAudit);
+    },
+    selectiveInferenceDiagnostics() {
+      return {
+        modelsConfigured: modelRegistry !== null,
+        providersConfigured: providerRegistry !== null,
+        routerConfigured: modelRouter !== null,
+        auditEvents: selectiveInferenceAuditEvents.length,
+      };
+    },
+    readSurveillanceFeature(positionId, jurisdiction, scopeId, featureId, readOptions) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:surveillance:read')) {
+        throw new Error('position lacks authorized strategy surveillance read scope');
+      }
+      return requireAsseService(featureGraph, 'feature graph').read(scopeId, featureId, readOptions);
+    },
+    surveillanceFeatureSnapshot(positionId, jurisdiction, scopeId) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:surveillance:read')) {
+        throw new Error('position lacks authorized strategy surveillance read scope');
+      }
+      const snapshot = requireAsseService(featureGraph, 'feature graph').snapshot(scopeId);
+      return {
+        values: Object.fromEntries(snapshot.values),
+        provenance: Object.fromEntries(snapshot.provenance),
+      };
+    },
+    featureGraphDiagnostics(positionId, jurisdiction) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:surveillance:read')) {
+        throw new Error('position lacks authorized strategy surveillance read scope');
+      }
+      return requireAsseService(featureGraph, 'feature graph').describe();
+    },
+    invalidateSurveillanceFeature(positionId, jurisdiction, scopeId, featureIds, reason) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:surveillance:manage')) {
+        throw new Error('position lacks authorized strategy surveillance management scope');
+      }
+      return requireAsseService(featureGraph, 'feature graph').invalidate(scopeId, featureIds, reason);
     },
     compileAssignment(assignment) {
       const position = positions.get(assignment?.positionId);
@@ -924,121 +1221,17 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
       if (!position.capabilities.includes('strategy:evaluate')) {
         throw new Error(`position ${position.id} lacks strategy:evaluate capability`);
       }
-      const definition = getStrategyDefinition(strategyId);
+      const definition = strategyDomain?.getDefinition(strategyId) ?? null;
       if (!definition) throw new Error(`unknown strategy: ${strategyId}`);
       if (definition.status === 'NOT_IMPLEMENTED') throw new Error(`strategy is not implemented: ${strategyId}`);
-      if (strategyId === 'adv_adaptive_moving_averages') {
-        return detectAdaptiveMovingAverages(input as AdaptiveInput);
-      }
-      if (strategyId === 'adv_breakout_continuation') {
-        return detectBreakoutContinuation(input as BreakoutInput);
-      }
-      if (strategyId === 'adv_dca') return detectDca(input as DcaInput);
-      if (strategyId === 'adv_elliott_wave_analysis') return detectElliottWaveProxy(input as ElliottWaveInput);
-      if (strategyId === 'adv_fibonacci_retracement') return detectFibonacciRetracement(input as FibonacciInput);
-      if (strategyId === 'adv_trend_following') return detectTrendFollowing(input as TrendFollowingInput);
-      if (strategyId === 'adv_turtle_trading') return detectTurtleTrading(input as TurtleInput);
-      if (strategyId === 'adv_grid_trading') return detectGridTrading(input as GridInput);
-      if (strategyId === 'adv_pivot_point_strategies') return detectPivotPointStrategies(input as PivotPointInput);
-      if (strategyId === 'micro_bid_ask_imbalance') return detectBidAskImbalance(input as BidAskImbalanceInput);
-      if (strategyId === 'opt_delta_and_gamma_analysis') return detectOptionsDeltaGamma(input as OptionsDeltaGammaInput);
-      if (strategyId === 'quant_linear_regression') return detectLinearRegressionTrend(input as LinearRegressionTrendInput);
-      if (strategyId === 'strat_mr_keltner') return detectKeltnerReversion(input as KeltnerReversionInput);
-      if (strategyId === 'opt_iv_rank_percentile') return detectIvRankPercentile(input as IvRankPercentileInput);
-      if (strategyId === 'strat_mr_bbands') return detectBollingerBandReversion(input as BollingerBandReversionInput);
-      if (strategyId === 'opt_long_calls_puts') return detectLongCallsPuts(input as LongCallsPutsInput);
-      if (strategyId === 'quant_mean_reversion_model') return detectMeanReversionModel(input as MeanReversionModelInput);
-      if (strategyId === 'strat_mr_ma_deviation') return detectMaDeviationReversion(input as MaDeviationReversionInput);
-      if (strategyId === 'opt_options_momentum') return detectOptionsMomentum(input as OptionsMomentumInput);
-      if (strategyId === 'quant_pairs_trading') return detectQuantPairsTrading(input as QuantPairsTradingInput);
-      if (strategyId === 'orderflow_bid_ask_imbalance') return detectBidAskDepthImbalance(input as BidAskDepthImbalanceInput);
-      if (strategyId === 'strat_mr_vwap') return detectVwapReversion(input as VwapReversionInput);
-      if (strategyId === 'strat_mr_zscore') return detectZscoreReversion078(input as ZscoreReversion078Input);
-      if (strategyId === 'orderflow_divergence') return detectOrderFlowDivergence(input as OrderFlowDivergenceInput);
-      if (strategyId === 'orderflow_large_trade') return detectLargeTradeCluster(input as LargeTradeClusterInput);
-      if (strategyId === 'orderflow_liquidity_absorption') return detectLiquidityAbsorption(input as LiquidityAbsorptionInput);
-      if (strategyId === 'orderflow_liquidity_sweep') return detectLiquiditySweep(input as LiquiditySweepInput);
-      if (strategyId === 'orderflow_volume_delta') return detectVolumeDelta(input as VolumeDeltaInput);
-      if (strategyId === 'scalp_failed_breakout') return detectFailedBreakoutScalper(input as FailedBreakoutInput);
-      if (strategyId === 'scalp_mean_reversion') return detectShortHorizonMeanReversion(input as ScalpMeanReversionInput);
-      if (strategyId === 'scalp_micro_pullback') return detectMicroPullbackScalper(input as MicroPullbackInput);
-      if (strategyId === 'scalp_momentum_continuation') return detectMomentumContinuationScalper(input as MomentumContinuationInput);
-      if (strategyId === 'scalp_orb_breakout') return detectOpeningRangeBreakoutScalper(input as OpeningRangeInput);
-      if (strategyId === 'strat_scalp_bbands') return detectBollingerBandScalping(input as BollingerBandScalpingInput);
-      if (strategyId === 'strat_scalp_ema_cross') return detectEmaCrossoverScalping(input as EmaCrossoverScalpingInput);
-      if (strategyId === 'strat_scalp_momentum') return detectMomentumScalping(input as MomentumScalpingInput);
-      if (strategyId === 'strat_scalp_rsi') return detectRsiScalping(input as RsiScalpingInput);
-      if (strategyId === 'adv_market_profile') return detectMarketProfile(input as MarketProfileInput);
-      if (strategyId === 'adv_volume_profile') return detectVolumeProfile(input as VolumeProfileInput);
-      if (strategyId === 'micro_cumulative_volume_delta') return detectCumulativeVolumeDelta(input as CumulativeVolumeDeltaInput);
-      if (strategyId === 'micro_execution_cost_estimation') return estimateExecutionCost(input as ExecutionCostInput);
-      if (strategyId === 'micro_liquidity_detection') return detectLiquidityDetection(input as LiquidityDetectionInput);
-      if (strategyId === 'micro_order_book_imbalance') return detectOrderBookImbalance(input as OrderBookImbalanceInput);
-      if (strategyId === 'micro_order_book_pressure') return detectOrderBookPressure(input as OrderBookPressureInput);
-      if (strategyId === 'micro_spread_dynamics') return detectSpreadDynamics(input as SpreadDynamicsInput);
-      if (strategyId === 'micro_trade_flow_imbalance') return detectTradeFlowImbalance(input as TradeFlowImbalanceInput);
-      if (strategyId === 'micro_volume_delta') return detectMicroVolumeDelta(input as MicroVolumeDeltaInput);
-      if (strategyId === 'opt_implied_volatility_analysis') return detectImpliedVolatilityAnalysis(input as ImpliedVolatilityAnalysisInput);
-      if (strategyId === 'opt_theta_decay') return detectThetaDecay(input as ThetaDecayInput);
-      if (strategyId === 'opt_vega_exposure') return detectVegaExposure(input as VegaExposureInput);
-      if (strategyId === 'opt_volatility_skew_and_term_structure') return detectVolatilitySkewAndTermStructure(input as VolatilitySkewAndTermStructureInput);
-      if (strategyId === 'opt_volume_oi_put_call') return detectPutCallRatio(input as PutCallRatioInput);
-      if (strategyId === 'quant_autoregressive_model') return detectAutoregressiveModel(input as AutoregressiveModelInput);
-      if (strategyId === 'quant_cointegration') return detectQuantCointegration(input as QuantCointegrationInput);
-      if (strategyId === 'quant_cross_sectional_relative_strength') return detectQuantCrossSectionalRelativeStrength(input as QuantCrossSectionalRelativeStrengthInput);
-      if (strategyId === 'quant_garch_volatility_model') return detectQuantGarchVolatilityModel(input as QuantGarchVolatilityModelInput);
-      if (strategyId === 'quant_kalman_filter') return detectQuantKalmanFilter(input as QuantKalmanFilterInput);
-      if (strategyId === 'quant_momentum_ranking') return detectMomentumRanking(input as MomentumRankingInput);
-      if (strategyId === 'quant_statistical_arbitrage') return detectStatisticalArbitrage(input as StatisticalArbitrageInput);
-      if (strategyId === 'quant_zscore_stationarity') return detectZscoreStationarity(input as ZscoreStationarityInput);
-      if (strategyId === 'scalp_vwap_reclaim') return detectVwapReclaim(input as VwapReclaimInput);
-      if (strategyId === 'sniper_failed_breakout_reversal') return detectSniperFailedBreakoutReversal(input as SniperFailedBreakoutReversalInput);
-      if (strategyId === 'sniper_liquidity_sweep_reclaim') return detectSniperLiquiditySweepReclaim(input as SniperLiquiditySweepReclaimInput);
-      if (strategyId === 'sniper_multitimeframe_confluence') return detectSniperMultiTimeframeConfluence(input as SniperMultiTimeframeConfluenceInput);
-      if (strategyId === 'sniper_support_resistance_rejection') return detectSniperSupportResistanceRejection(input as SniperSupportResistanceRejectionInput);
-      if (strategyId === 'sniper_volatility_compression_breakout') return detectSniperVolatilityCompressionBreakout(input as SniperVolatilityCompressionBreakoutInput);
-      if (strategyId === 'strat_breakout_donchian') return detectStratBreakoutDonchian(input as StratBreakoutDonchianInput);
-      if (strategyId === 'strat_breakout_high_low') return detectStratBreakoutHighLow(input as StratBreakoutHighLowInput);
-      if (strategyId === 'strat_breakout_liquidity_sweep') return detectStratBreakoutLiquiditySweep(input as StratBreakoutLiquiditySweepInput);
-      if (strategyId === 'strat_breakout_momentum_accel') return detectBreakoutMomentumAccel(input as BreakoutMomentumAccelInput);
-      if (strategyId === 'strat_breakout_range_compression') return detectBreakoutRangeCompression(input as BreakoutRangeCompressionInput);
-      if (strategyId === 'strat_breakout_sr') return detectBreakoutSr(input as BreakoutSrInput);
-      if (strategyId === 'strat_breakout_stop_run') return detectBreakoutStopRun(input as BreakoutStopRunInput);
-      if (strategyId === 'strat_breakout_vol_expansion') return detectBreakoutVolExpansion(input as BreakoutVolExpansionInput);
-      if (strategyId === 'strat_breakout_volume_confirmed') return detectBreakoutVolumeConfirmed(input as BreakoutVolumeConfirmedInput);
-      if (strategyId === 'strat_mom_macd_cross') return detectMomMacdCross(input as MomMacdCrossInput);
-      if (strategyId === 'strat_mom_roc') return detectMomRoc(input as MomRocInput);
-      if (strategyId === 'strat_mom_rsi_trend') return detectMomRsiTrend(input as MomRsiTrendInput);
-      if (strategyId === 'strat_mr_cointegration') return detectMrCointegration(input as MrCointegrationInput);
-      if (strategyId === 'strat_mr_pairs') return detectPairsMeanReversion(input as PairsMeanReversionInput);
-      if (strategyId === 'strat_mr_rsi_div') return detectRsiDivergenceMeanReversion(input as RsiDivergenceMeanReversionInput);
-      if (strategyId === 'strat_mr_stat_spread') return detectStatisticalSpreadReversion(input as StatisticalSpreadReversionInput);
-      if (strategyId === 'strat_scalp_order_flow') return detectOrderFlowScalping(input as OrderFlowScalpingInput);
-      if (strategyId === 'strat_scalp_spread_capture') return detectScalpSpreadCapture(input as ScalpSpreadCaptureInput);
-      if (strategyId === 'strat_scalp_sr') return detectScalpSr(input as ScalpSrInput);
-      if (strategyId === 'strat_scalp_volume_spike') return detectScalpVolumeSpike(input as ScalpVolumeSpikeInput);
-      if (strategyId === 'strat_trend_adx_dmi') return detectTrendAdxDmi(input as TrendAdxDmiInput);
-      if (strategyId === 'strat_trend_donchian') return detectTrendDonchian(input as TrendDonchianInput);
-      if (strategyId === 'strat_trend_ichimoku_cloud') return detectTrendIchimokuCloud(input as TrendIchimokuCloudInput);
-      if (strategyId === 'strat_trend_psar') return detectTrendPsar(input as TrendPsarInput);
-      if (strategyId === 'strat_trend_supertrend') return detectTrendSupertrend(input as TrendSupertrendInput);
-      if (strategyId === 'strat_vol_bb_squeeze') return detectVolBbSqueeze(input as VolBbSqueezeInput);
-      if (strategyId === 'strat_vol_breakout') return detectVolBreakout(input as VolBreakoutInput);
-      if (strategyId === 'strat_vol_contraction') return detectVolContraction(input as VolContractionInput);
-      if (strategyId === 'strat_vol_regime') return detectVolRegime(input as VolRegimeInput);
-      if (strategyId === 'swing_breakout_retest') return detectSwingBreakoutRetest(input as SwingBreakoutRetestInput);
-      if (strategyId === 'swing_mean_reversion') return detectSwingMeanReversion(input as SwingMeanReversionInput);
-      if (strategyId === 'swing_multitimeframe_momentum') return detectSwingMultitimeframeMomentum(input as SwingMultitimeframeMomentumInput);
-      if (strategyId === 'swing_relative_strength_rotation') return detectSwingRelativeStrengthRotation(input as SwingRelativeStrengthRotationInput);
-      if (strategyId === 'swing_trend_continuation') return detectSwingTrendContinuation(input as SwingTrendContinuationInput);
-      if (strategyId === 'swing_volatility_contraction_expansion') return detectSwingVolatilityContractionExpansion(input as SwingVolatilityContractionExpansionInput);
-      throw new Error(`unknown or unimplemented strategy: ${strategyId}`);
+      if (!strategyDomain) throw new Error('strategy domain is not configured');
+      return strategyDomain.evaluate(strategyId, input) as RuntimeStrategyResult;
     },
     classifyMarketRegime(positionId, jurisdiction, bars, regimeOptions) {
       const position = positions.get(positionId);
       if (!position || !position.jurisdiction.includes(jurisdiction)) throw new Error('market regime jurisdiction is not granted to this position');
       if (!position.capabilities.includes('strategy:evaluate')) throw new Error('position lacks strategy:evaluate capability');
-      return detectMarketRegime(bars, regimeOptions);
+      return requireAsseService(domainServices, 'market regime').detectMarketRegime(bars, regimeOptions);
     },
     async recordStrategyOutcome(positionId, jurisdiction, outcome) {
       const position = positions.get(positionId);
@@ -1063,13 +1256,13 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
       }
       if (!options.strategyPerformance) throw new Error('strategy performance persistence is not configured');
       const scored: OpportunityCandidate[] = await Promise.all(candidates.map(async (candidate) => {
-        const definition = getStrategyDefinition(candidate.strategyId);
+        const definition = strategyDomain?.getDefinition(candidate.strategyId) ?? null;
         if (!definition || definition.status !== 'INTEGRATED') throw new Error(`strategy is not execution-ready for ranking: ${candidate.strategyId}`);
         const posterior = await options.strategyPerformance!.posterior({ tenantId, accountId, strategyId: candidate.strategyId, marketRegime: candidate.marketRegime });
         if (!posterior.ok) throw new Error(`strategy posterior unavailable: ${posterior.error}`);
         return { ...candidate, posterior: { mean: posterior.posterior.mean, stddev: posterior.posterior.stddev, observations: posterior.observations.n } };
       }));
-      return selectOpportunities(scored, limits);
+      return requireAsseService(domainServices, 'opportunity ranking').selectOpportunities(scored, limits);
     },
     async qualifyAlert(positionId, jurisdiction, accountId, input) {
       const position = positions.get(positionId);
@@ -1080,10 +1273,143 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
       if (input.alert.strategyId.length === 0 || input.alert.instrument.length === 0) throw new Error('alert identity is invalid');
       const posterior = await options.strategyPerformance.posterior({ tenantId, accountId, strategyId: input.alert.strategyId, marketRegime: input.marketRegime });
       if (!posterior.ok) return { ok: false, reason: `posterior_unavailable:${posterior.error}`, executionAuthorized: false };
-      return qualifyStrategyAlert({ ...input, posterior: { mean: posterior.posterior.mean, stddev: posterior.posterior.stddev, observations: posterior.observations.n } });
+      return requireAsseService(domainServices, 'alert qualification').qualifyStrategyAlert({ ...input, posterior: { mean: posterior.posterior.mean, stddev: posterior.posterior.stddev, observations: posterior.observations.n } });
+    },
+    estimateVerifiedExecutionCosts(positionId, jurisdiction, request) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('order:prepare')) {
+        throw new Error('position lacks authorized order:prepare scope');
+      }
+      return resolveVerifiedCostsInternal(request);
+    },
+    async qualifyAlertWithVerifiedCosts(positionId, jurisdiction, accountId, request) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) ||
+          !position.capabilities.includes('strategy:rank') || !position.capabilities.includes('order:prepare')) {
+        throw new Error('position lacks authorized strategy:rank or order:prepare scope');
+      }
+      if (!request?.alert || request.alert.strategyId.length === 0 || request.alert.instrument.length === 0) {
+        throw new Error('alert identity is invalid');
+      }
+      if (!options.strategyPerformance) throw new Error('strategy performance persistence is not configured');
+      const resolved = resolveVerifiedCostsInternal({
+        brokerId: request.brokerId,
+        instrument: request.alert.instrument,
+        entry: request.entry,
+        stop: request.stop,
+        quantity: request.quantity,
+        now: request.now,
+        ...(request.assetClass === undefined ? {} : { assetClass: request.assetClass }),
+        ...(request.spread === undefined ? {} : { spread: request.spread }),
+        ...(request.bidDepth === undefined ? {} : { bidDepth: request.bidDepth }),
+        ...(request.askDepth === undefined ? {} : { askDepth: request.askDepth }),
+      });
+      if (!resolved.ok) return { ok: false, reason: resolved.reason, executionAuthorized: false };
+      const posterior = await options.strategyPerformance.posterior({
+        tenantId, accountId, strategyId: request.alert.strategyId, marketRegime: request.marketRegime,
+      });
+      if (!posterior.ok) return { ok: false, reason: `posterior_unavailable:${posterior.error}`, executionAuthorized: false };
+      const { entry, stop, quantity, ...cost } = resolved.costInput;
+      return requireAsseService(domainServices, 'alert qualification').qualifyStrategyAlert({
+        alert: request.alert,
+        direction: request.direction,
+        entry,
+        stop,
+        target: request.target,
+        quantity,
+        requiredCapital: request.requiredCapital,
+        marketRegime: request.marketRegime,
+        posterior: { mean: posterior.posterior.mean, stddev: posterior.posterior.stddev, observations: posterior.observations.n },
+        cost,
+        missingDataCount: request.missingDataCount,
+        quoteIssueCount: request.quoteIssueCount,
+      });
+    },
+    async registerTradingAccount(positionId, jurisdiction, input) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction)) {
+        throw new Error('trading account jurisdiction is not granted to this position');
+      }
+      if (!position.capabilities.includes('order:submit')) {
+        throw new Error('position lacks authorized order:submit scope');
+      }
+      if (!accountLedger) throw new Error('trading account persistence is not configured');
+      return accountLedger.openAccount({ ...input, tenantId });
+    },
+    async getTradingAccount(positionId, jurisdiction, accountId) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('order:monitor')) {
+        throw new Error('position lacks authorized order:monitor scope');
+      }
+      if (!options.accounts) throw new Error('trading account persistence is not configured');
+      return options.accounts.get(tenantId, accountId);
+    },
+    async submitTradingOrder(positionId, jurisdiction, input) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('order:submit')) {
+        throw new Error('position lacks authorized order:submit scope');
+      }
+      if (!orderLifecycle) throw new Error('trading order lifecycle is not configured');
+      return orderLifecycle.submit({ ...input, tenantId });
+    },
+    async getTradingOrder(positionId, jurisdiction, orderId) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('order:monitor')) {
+        throw new Error('position lacks authorized order:monitor scope');
+      }
+      if (!options.orders) throw new Error('trading order persistence is not configured');
+      return options.orders.get(tenantId, orderId);
+    },
+    async listTradingOrders(positionId, jurisdiction, filter) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('order:monitor')) {
+        throw new Error('position lacks authorized order:monitor scope');
+      }
+      if (!options.orders) throw new Error('trading order persistence is not configured');
+      return options.orders.list(tenantId, filter);
+    },
+    async reconcileTradingOrder(positionId, jurisdiction, orderId, report) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('order:monitor')) {
+        throw new Error('position lacks authorized order:monitor scope');
+      }
+      if (!orderLifecycle) throw new Error('trading order lifecycle is not configured');
+      return orderLifecycle.reconcile(tenantId, orderId, report);
+    },
+    async cancelTradingOrder(positionId, jurisdiction, orderId, cancelOptions) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('order:cancel')) {
+        throw new Error('position lacks authorized order:cancel scope');
+      }
+      if (!orderLifecycle) throw new Error('trading order lifecycle is not configured');
+      return orderLifecycle.cancelOrder(tenantId, orderId, cancelOptions);
+    },
+    async recoverTradingState(positionId, jurisdiction, recoveryOptions) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('order:monitor')) {
+        throw new Error('position lacks authorized order:monitor scope');
+      }
+      if (!orderLifecycle) throw new Error('trading order lifecycle is not configured');
+      return orderLifecycle.recoverOrders(tenantId, recoveryOptions);
+    },
+    async registerPositionFromFill(positionId, jurisdiction, input) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:performance:record')) {
+        throw new Error('position lacks authorized strategy performance recording scope');
+      }
+      if (!positionTracker) throw new Error('position outcome tracking is not configured');
+      return positionTracker.registerFromFill({ ...input, tenantId });
+    },
+    async applyPositionQuote(positionId, jurisdiction, input) {
+      const position = positions.get(positionId);
+      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('strategy:performance:record')) {
+        throw new Error('position lacks authorized strategy performance recording scope');
+      }
+      if (!positionTracker) throw new Error('position outcome tracking is not configured');
+      return positionTracker.applyQuote({ ...input, tenantId });
     },
     async compileAndPersistAssignment(assignment) {
-      if (!options.stateStore) throw new Error('durable state store is not configured');
+      if (!stateStore) throw new Error('durable state store is not configured');
       const context = this.compileAssignment(assignment);
       const record: StateWrite<unknown> = {
         tenantId,
@@ -1106,7 +1432,7 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
           preparedAt: new Date().toISOString(),
         },
       };
-      const saved = await options.stateStore.save(record, null);
+      const saved = await stateStore.save(record, null);
       return { context, record: saved };
     },
     listSops() {
@@ -1230,6 +1556,193 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
         resourceRegistries: configuredResourceRegistries,
       };
     },
+    adapterDiagnostics() {
+      return {
+        hermes: options.adapters?.hermes !== undefined,
+        discord: options.adapters?.discord !== undefined,
+        mcp: options.adapters?.mcp !== undefined,
+        provider: options.adapters?.provider !== undefined,
+        supabase: options.adapters?.supabase !== undefined,
+        auditEvents: adapterAuditEvents.length,
+      };
+    },
+    adapterAuditLog() {
+      return adapterAuditEvents.map((event) => ({ ...event, reasons: [...event.reasons] }));
+    },
+    async invokeAgent(request) {
+      const adapter = options.adapters?.hermes;
+      if (!adapter) throw new Error('hermes adapter is not configured');
+      if (!request || typeof request !== 'object') throw new Error('agent invocation request is required');
+      const evaluatedAt = request.now ?? Date.now();
+      const capability = 'agent:run';
+      const authorization = authorizeAdapterCall(request.positionId, request.jurisdiction, capability, evaluatedAt);
+      const base = {
+        allowed: authorization.allowed, completed: false, decisionId: authorization.decisionId,
+        reasons: [...authorization.reasons],
+      };
+      if (!authorization.allowed) {
+        recordAdapterAudit({
+          adapter: 'hermes', operation: 'runTurn', positionId: request.positionId,
+          jurisdiction: request.jurisdiction, capability, allowed: false, completed: false,
+          decisionId: authorization.decisionId, reasons: authorization.reasons, outcome: 'DENIED', occurredAt: evaluatedAt,
+        });
+        return base;
+      }
+      const manifest = request.context?.manifest;
+      const contextValid = manifest !== undefined && verifyManifest(manifest) &&
+        manifest.positionId === request.positionId && manifest.jurisdiction === request.jurisdiction &&
+        manifest.assignmentId === request.assignmentId;
+      if (!contextValid) {
+        const reasons = ['invalid_context_manifest'];
+        recordAdapterAudit({
+          adapter: 'hermes', operation: 'runTurn', positionId: request.positionId,
+          jurisdiction: request.jurisdiction, capability, allowed: false, completed: false,
+          decisionId: authorization.decisionId, reasons, outcome: 'DENIED', occurredAt: evaluatedAt,
+        });
+        return { ...base, allowed: false, reasons };
+      }
+      const authority = resolveRuntimeAuthority(options.organization, request.positionId);
+      try {
+        const result = await adapter.runTurn({
+          authorization: adapterAuthorization(authorization.decisionId, capability),
+          assignmentId: request.assignmentId,
+          positionId: request.positionId,
+          jurisdiction: request.jurisdiction,
+          contextManifestId: manifest.manifestId,
+          contextDigest: manifest.textDigest,
+          messages: request.messages,
+          authorizedCapabilities: authority.capabilities,
+          ...(request.maxTurns === undefined ? {} : { maxTurns: request.maxTurns }),
+          ...(request.correlationId === undefined ? {} : { correlationId: request.correlationId }),
+          ...(request.timeoutMs === undefined ? {} : { timeoutMs: request.timeoutMs }),
+        });
+        const completed = result.status === 'COMPLETED';
+        const outcome = result.status === 'TIMEOUT' ? 'TIMEOUT' : completed ? 'COMPLETED' : 'FAILED';
+        recordAdapterAudit({
+          adapter: 'hermes', operation: 'runTurn', positionId: request.positionId,
+          jurisdiction: request.jurisdiction, capability, allowed: true, completed,
+          decisionId: authorization.decisionId, reasons: [], outcome,
+          ...(result.error === undefined ? {} : { error: result.error }), occurredAt: evaluatedAt,
+        });
+        return {
+          ...base, allowed: true, completed, result,
+          ...(result.error === undefined ? {} : { error: result.error }),
+        };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'adapter_call_failed';
+        recordAdapterAudit({
+          adapter: 'hermes', operation: 'runTurn', positionId: request.positionId,
+          jurisdiction: request.jurisdiction, capability, allowed: true, completed: false,
+          decisionId: authorization.decisionId, reasons: [], outcome: 'FAILED', error: message, occurredAt: evaluatedAt,
+        });
+        throw error;
+      }
+    },
+    async invokeModel(request) {
+      return invokeModelInternal(request);
+    },
+    async sendCommunication(request) {
+      const adapter = options.adapters?.discord;
+      if (!adapter) throw new Error('discord adapter is not configured');
+      if (!request || typeof request !== 'object') throw new Error('communication request is required');
+      const evaluatedAt = request.now ?? Date.now();
+      const capability = 'communication:send';
+      const authorization = authorizeAdapterCall(request.positionId, request.jurisdiction, capability, evaluatedAt);
+      const base = {
+        allowed: authorization.allowed, completed: false, decisionId: authorization.decisionId,
+        reasons: [...authorization.reasons],
+      };
+      if (!authorization.allowed) {
+        recordAdapterAudit({
+          adapter: 'discord', operation: 'send', positionId: request.positionId,
+          jurisdiction: request.jurisdiction, capability, allowed: false, completed: false,
+          decisionId: authorization.decisionId, reasons: authorization.reasons, outcome: 'DENIED', occurredAt: evaluatedAt,
+        });
+        return base;
+      }
+      try {
+        const result = await adapter.send({
+          authorization: adapterAuthorization(authorization.decisionId, capability),
+          channelId: request.channelId,
+          content: request.content,
+          ...(request.correlationId === undefined ? {} : { correlationId: request.correlationId }),
+        });
+        recordAdapterAudit({
+          adapter: 'discord', operation: 'send', positionId: request.positionId,
+          jurisdiction: request.jurisdiction, capability, allowed: true, completed: true,
+          decisionId: authorization.decisionId, reasons: [], outcome: 'COMPLETED', occurredAt: evaluatedAt,
+        });
+        return { ...base, allowed: true, completed: true, result };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'adapter_call_failed';
+        recordAdapterAudit({
+          adapter: 'discord', operation: 'send', positionId: request.positionId,
+          jurisdiction: request.jurisdiction, capability, allowed: true, completed: false,
+          decisionId: authorization.decisionId, reasons: [], outcome: 'FAILED', error: message, occurredAt: evaluatedAt,
+        });
+        throw error;
+      }
+    },
+    async invokeMcpTool(request) {
+      const adapter = options.adapters?.mcp;
+      if (!adapter) throw new Error('mcp adapter is not configured');
+      if (!mcpRegistry) throw new Error('mcp registry is not configured');
+      if (!request || typeof request !== 'object') throw new Error('mcp invocation request is required');
+      if (typeof request.capability !== 'string' || request.capability.trim() === '') throw new Error('mcp invocation requires capability');
+      const evaluatedAt = request.now ?? Date.now();
+      const capability = request.capability;
+      const authorization = authorizeAdapterCall(request.positionId, request.jurisdiction, capability, evaluatedAt);
+      const base = {
+        allowed: authorization.allowed, completed: false, decisionId: authorization.decisionId,
+        reasons: [...authorization.reasons],
+      };
+      if (!authorization.allowed) {
+        recordAdapterAudit({
+          adapter: 'mcp', operation: 'call', positionId: request.positionId,
+          jurisdiction: request.jurisdiction, capability, allowed: false, completed: false,
+          decisionId: authorization.decisionId, reasons: authorization.reasons, outcome: 'DENIED', occurredAt: evaluatedAt,
+        });
+        return base;
+      }
+      const discovered = mcpRegistry.discover({ positionId: request.positionId, capabilities: [capability] });
+      const tool = discovered.find((candidate) => candidate.serverId === request.serverId && candidate.name === request.toolName);
+      if (!tool || !tool.operationalCapabilities.includes(capability)) {
+        const reasons = ['mcp_tool_not_available'];
+        recordAdapterAudit({
+          adapter: 'mcp', operation: 'call', positionId: request.positionId,
+          jurisdiction: request.jurisdiction, capability, allowed: false, completed: false,
+          decisionId: authorization.decisionId, reasons, outcome: 'DENIED', occurredAt: evaluatedAt,
+        });
+        return { ...base, allowed: false, reasons };
+      }
+      try {
+        const result = await adapter.call({
+          authorization: adapterAuthorization(authorization.decisionId, capability),
+          serverId: request.serverId,
+          toolName: request.toolName,
+          arguments: request.arguments,
+        });
+        const completed = result.status === 'OK';
+        recordAdapterAudit({
+          adapter: 'mcp', operation: 'call', positionId: request.positionId,
+          jurisdiction: request.jurisdiction, capability, allowed: true, completed,
+          decisionId: authorization.decisionId, reasons: [], outcome: completed ? 'COMPLETED' : 'FAILED',
+          ...(result.error === undefined ? {} : { error: result.error }), occurredAt: evaluatedAt,
+        });
+        return {
+          ...base, allowed: true, completed, result,
+          ...(result.error === undefined ? {} : { error: result.error }),
+        };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'adapter_call_failed';
+        recordAdapterAudit({
+          adapter: 'mcp', operation: 'call', positionId: request.positionId,
+          jurisdiction: request.jurisdiction, capability, allowed: true, completed: false,
+          decisionId: authorization.decisionId, reasons: [], outcome: 'FAILED', error: message, occurredAt: evaluatedAt,
+        });
+        throw error;
+      }
+    },
     resourceDiagnostics() {
       return {
         assets: assetRegistry ? assetRegistry.list().length : null,
@@ -1291,7 +1804,12 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
   };
 }
 
-export function createHpccRuntimeFromConfig(value: unknown, countTokens: TokenCounter, stateStore?: RuntimeStateStore): HpccRuntime {
+export function createHpccRuntimeFromConfig(
+  value: unknown,
+  countTokens: TokenCounter,
+  stateStore?: RuntimeStateStore,
+  strategyDomain?: StrategyDomainPort,
+): HpccRuntime {
   const config = parseRuntimeConfig(value);
   return createHpccRuntime({
     tenantId: config.tenantId,
@@ -1299,5 +1817,6 @@ export function createHpccRuntimeFromConfig(value: unknown, countTokens: TokenCo
     contextSources: config.contextSources,
     countTokens,
     stateStore,
+    ...(strategyDomain === undefined ? {} : { strategyDomain }),
   });
 }

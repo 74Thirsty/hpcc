@@ -97,6 +97,7 @@ export interface CapabilityDispatcherOptions {
   mcp?: McpRegistry;
   resources?: ResourceRegistry;
   requirePolicy?: boolean;
+  executionProfile?: 'isolated-test' | 'production';
   audit?: (event: DispatchAuditEvent) => void;
   clock?: () => number;
 }
@@ -127,6 +128,12 @@ export class CapabilityDispatcher {
   constructor(options: CapabilityDispatcherOptions) {
     if (!options?.organization || !options.sops || !options.handlers) {
       throw new Error('capability dispatcher requires organization, SOP registry and handlers');
+    }
+    if (options.executionProfile === 'production' && !options.policies) {
+      throw new Error('production dispatcher requires policy registry');
+    }
+    if (options.executionProfile === 'production' && !options.restrictions) {
+      throw new Error('production dispatcher requires restriction registry');
     }
     this.options = options;
     this.clock = options.clock ?? (() => Date.now());
@@ -177,8 +184,7 @@ export class CapabilityDispatcher {
         else {
           const broker = this.options.brokers.get(request.resource.id);
           if (!broker || broker.status === 'DISABLED') reasons.push('broker_not_found');
-          else if (request.resource.requireVerified === true &&
-                   (broker.status === 'UNVERIFIED' || !broker.apiAvailable)) {
+          else if (broker.status === 'UNVERIFIED' || !broker.apiAvailable) {
             reasons.push('broker_not_verified');
           }
         }
@@ -230,16 +236,8 @@ export class CapabilityDispatcher {
       }
     }
 
-    const ledgerApprovals = this.options.approvals
-      ? this.options.approvals.approvalsFor({
-        tenantId: request.tenantId,
-        positionId: request.positionId,
-        capability,
-        ...(request.approvalScopeId === undefined ? {} : { scopeId: request.approvalScopeId }),
-        now,
-      })
-      : [];
-    const approvals = [...(request.approvals ?? []), ...ledgerApprovals];
+    // Only an injected authoritative ledger is proof. Request payloads are untrusted claims.
+    const approvalOptions = this.options.approvals ? { approvalLedger: this.options.approvals } : {};
 
     let policy: PolicyEvaluation | undefined;
     if (this.options.policies) {
@@ -252,9 +250,8 @@ export class CapabilityDispatcher {
         capability,
         approvalRequired,
         ...(request.approvalScopeId === undefined ? {} : { approvalScopeId: request.approvalScopeId }),
-        approvals,
         now,
-      });
+      }, approvalOptions);
       if (!policy.allowed) reasons.push(...policy.reasons);
     } else if (this.options.requirePolicy === true) {
       reasons.push('policy_registry_unavailable');
@@ -267,9 +264,8 @@ export class CapabilityDispatcher {
       capability,
       approvalRequired,
       ...(request.approvalScopeId === undefined ? {} : { approvalScopeId: request.approvalScopeId }),
-      approvals,
       now,
-    });
+    }, approvalOptions);
     if (!authorization.allowed) reasons.push(...authorization.reasons);
     const uniqueReasons = [...new Set(reasons)];
     if (uniqueReasons.length > 0) {

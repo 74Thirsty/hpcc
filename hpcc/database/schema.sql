@@ -61,3 +61,45 @@ CREATE TABLE IF NOT EXISTS hpcc_surveillance_events (
 
 CREATE INDEX IF NOT EXISTS hpcc_surveillance_events_replay_idx
   ON hpcc_surveillance_events (tenant_id, occurred_at_ms, event_id);
+
+-- Durable tenant-scoped strategy alert lifecycle. Alerts remain observation-only.
+CREATE TABLE IF NOT EXISTS hpcc_strategy_alerts (
+  tenant_id text NOT NULL CHECK (length(btrim(tenant_id)) > 0),
+  alert_id text NOT NULL CHECK (length(btrim(alert_id)) > 0),
+  strategy_id text NOT NULL CHECK (length(btrim(strategy_id)) > 0),
+  instrument text NOT NULL CHECK (length(btrim(instrument)) > 0),
+  event_id text NOT NULL CHECK (length(btrim(event_id)) > 0),
+  correlation_id text NOT NULL CHECK (length(btrim(correlation_id)) > 0),
+  state text NOT NULL CHECK (state IN ('TRIGGERED', 'QUALIFIED', 'DISPATCHED', 'RESOLVED', 'INVALIDATED', 'EXPIRED')),
+  detected_at_ms bigint NOT NULL,
+  expires_at_ms bigint,
+  version bigint NOT NULL CHECK (version > 0),
+  payload jsonb NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (tenant_id, alert_id)
+);
+
+CREATE INDEX IF NOT EXISTS hpcc_strategy_alerts_state_idx
+  ON hpcc_strategy_alerts (tenant_id, state, detected_at_ms, alert_id);
+
+-- Durable simulated order lifecycle. Orders are tenant-scoped, account-idempotent
+-- and remain non-live/non-authorizing; account reservations live in hpcc_state.
+CREATE TABLE IF NOT EXISTS hpcc_orders (
+  tenant_id text NOT NULL CHECK (length(btrim(tenant_id)) > 0),
+  order_id text NOT NULL CHECK (length(btrim(order_id)) > 0),
+  account_id text NOT NULL CHECK (length(btrim(account_id)) > 0),
+  idempotency_key text NOT NULL CHECK (length(btrim(idempotency_key)) > 0),
+  status text NOT NULL CHECK (status IN (
+    'CREATED', 'RESERVED', 'SUBMITTED', 'PARTIALLY_FILLED', 'FILLED',
+    'CANCEL_PENDING', 'CANCELLED', 'REJECTED', 'UNKNOWN', 'EXPIRED'
+  )),
+  updated_at_ms bigint NOT NULL,
+  version bigint NOT NULL CHECK (version > 0),
+  payload jsonb NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (tenant_id, order_id),
+  UNIQUE (tenant_id, account_id, idempotency_key)
+);
+
+CREATE INDEX IF NOT EXISTS hpcc_orders_open_idx
+  ON hpcc_orders (tenant_id, status, updated_at_ms, order_id);

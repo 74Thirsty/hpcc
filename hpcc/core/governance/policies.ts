@@ -4,6 +4,7 @@ import {
   authorizeCapability,
   resolveEffectiveAuthority,
   type ApprovalRecord,
+  type AuthorizationOptions,
 } from './authorization.ts';
 import { resolveAuthorityConflicts, type ConflictDetection } from './conflicts.ts';
 import { positionScopeMatches } from './jurisdiction.ts';
@@ -106,7 +107,7 @@ export class PolicyRegistry {
     return policy ? structuredClone(policy) : null;
   }
 
-  evaluate(request: PolicyEvaluationRequest): PolicyEvaluation {
+  evaluate(request: PolicyEvaluationRequest, options: AuthorizationOptions = {}): PolicyEvaluation {
     if (!request || !request.organization || !nonEmpty(request.tenantId) || !nonEmpty(request.positionId) ||
         !nonEmpty(request.jurisdiction) || !nonEmpty(request.action)) {
       throw new Error('policy evaluation requires organization, tenant, position, jurisdiction and action');
@@ -155,9 +156,8 @@ export class PolicyRegistry {
       capability: policy.capability,
       approvalRequired: policy.approvalRequired || request.approvalRequired === true,
       ...(request.approvalScopeId === undefined ? {} : { approvalScopeId: request.approvalScopeId }),
-      ...(request.approvals === undefined ? {} : { approvals: request.approvals }),
       now,
-    });
+    }, options);
     reasons.push(...decision.reasons);
     const uniqueReasons = [...new Set(reasons)];
     if (uniqueReasons.length > 0 || !decision.allowed) {

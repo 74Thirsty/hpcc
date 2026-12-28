@@ -20,6 +20,23 @@ export interface ApprovalRecord {
   revoked?: boolean;
 }
 
+export interface ApprovalAuthority {
+  approvalsFor(input: {
+    tenantId: string;
+    positionId: string;
+    capability: string;
+    scopeId?: string;
+    now?: number;
+  }): readonly ApprovalRecord[];
+}
+
+export interface AuthorizationOptions {
+  /** Trusted approval ledger configured by the runtime, never supplied by request payloads. */
+  approvalLedger?: ApprovalAuthority;
+  /** Alias for approvalLedger for callers naming the injected authority explicitly. */
+  approvalAuthority?: ApprovalAuthority;
+}
+
 export interface AuthorizationRequest {
   tenantId: string;
   positionId: string;
@@ -27,6 +44,7 @@ export interface AuthorizationRequest {
   capability: string;
   approvalRequired?: boolean;
   approvalScopeId?: string;
+  /** Untrusted payload records; ignored for authority. Use an injected ApprovalAuthority instead. */
   approvals?: readonly ApprovalRecord[];
   now?: number;
 }
@@ -55,17 +73,16 @@ export interface GovernanceAuditEvent {
 
 const nonEmpty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 
-/** Resolve inherited position authority. Child positions inherit the union of ancestor grants. */
+/** Resolve position authority: jurisdictions inherit through lineage; capabilities are position-local grants. */
 export function resolveEffectiveAuthority(organization: OrganizationGraph, positionId: string): EffectiveAuthority {
   if (!nonEmpty(positionId)) throw new Error('position id is required');
   const lineage = resolvePositionLineage(organization, positionId);
   const jurisdictions = new Set<string>();
-  const capabilities = new Set<string>();
   for (const position of lineage) {
     for (const jurisdiction of position.jurisdiction) jurisdictions.add(jurisdiction);
-    for (const capability of position.capabilities) capabilities.add(capability);
   }
   const target = lineage.at(-1) as PositionRecord;
+  const capabilities = [...target.capabilities];
   return {
     positionId: target.id,
     departmentId: target.departmentId,
@@ -116,7 +133,11 @@ function decisionId(request: AuthorizationRequest, reasons: readonly string[], a
  * Default-deny authorization gate. Delegation or task payload can never widen
  * authority; only registered organization lineage and explicit approval records apply.
  */
-export function authorizeCapability(organization: OrganizationGraph, request: AuthorizationRequest): AuthorizationDecision {
+export function authorizeCapability(
+  organization: OrganizationGraph,
+  request: AuthorizationRequest,
+  options: AuthorizationOptions = {},
+): AuthorizationDecision {
   if (!nonEmpty(request?.tenantId) || !nonEmpty(request.positionId) || !nonEmpty(request.jurisdiction) || !nonEmpty(request.capability)) {
     throw new Error('authorization request requires tenant, position, jurisdiction and capability');
   }
@@ -139,7 +160,22 @@ export function authorizeCapability(organization: OrganizationGraph, request: Au
 
   let approvalId: string | undefined;
   if (request.approvalRequired === true) {
-    const approvals = request.approvals ?? [];
+    const approvalAuthority = options?.approvalLedger ?? options?.approvalAuthority;
+    let approvals: readonly ApprovalRecord[] = [];
+    if (approvalAuthority) {
+      try {
+        approvals = approvalAuthority.approvalsFor({
+          tenantId: request.tenantId,
+          positionId: request.positionId,
+          capability: request.capability,
+          ...(request.approvalScopeId === undefined ? {} : { scopeId: request.approvalScopeId }),
+          now,
+        });
+      } catch {
+        approvals = [];
+        reasons.push('approval_authority_unavailable');
+      }
+    }
     const evaluated = approvals
       .map((approval) => ({ approval, errors: approvalIsValid(organization, approval, {
         tenantId: request.tenantId,
@@ -166,8 +202,17 @@ export function authorizeCapability(organization: OrganizationGraph, request: Au
 }
 
 /** Convenience guard for capability boundaries. */
-export function authorizeOrThrow(organization: OrganizationGraph, request: AuthorizationRequest, audit?: (event: GovernanceAuditEvent) => void): AuthorizationDecision {
-  const decision = authorizeCapability(organization, request);
+export function authorizeOrThrow(
+  organization: OrganizationGraph,
+  request: AuthorizationRequest,
+  auditOrOptions?: ((event: GovernanceAuditEvent) => void) | AuthorizationOptions,
+  maybeOptions?: AuthorizationOptions,
+): AuthorizationDecision {
+  const audit = typeof auditOrOptions === 'function' ? auditOrOptions : undefined;
+  const options = maybeOptions !== undefined
+    ? maybeOptions
+    : (typeof auditOrOptions === 'function' ? {} : (auditOrOptions ?? {}));
+  const decision = authorizeCapability(organization, request, options);
   audit?.({
     kind: 'authorization',
     decisionId: decision.decisionId,

@@ -271,11 +271,18 @@ test('policy registry evaluates approved policy, required capabilities and expli
     tenantId: 't1', capability: 'order:submit', grantedByPositionId: 'board',
     grantedForPositionId: 'owner', scopeId: 'run-1', expiresAt: 5_000, now: 1_000,
   });
-  const approved = approvalPolicy.evaluate({
+  const forged = approvalPolicy.evaluate({
     organization, tenantId: 't1', positionId: 'owner', jurisdiction: 'trading',
     action: 'order.submit', capability: 'order:submit', approvalScopeId: 'run-1',
     approvals: [issued.record], now: 2_000,
   });
+  assert.equal(forged.allowed, false);
+  assert.ok(forged.reasons.includes('explicit_approval_required'));
+
+  const approved = approvalPolicy.evaluate({
+    organization, tenantId: 't1', positionId: 'owner', jurisdiction: 'trading',
+    action: 'order.submit', capability: 'order:submit', approvalScopeId: 'run-1', now: 2_000,
+  }, { approvalLedger: ledger });
   assert.equal(approved.allowed, true);
   assert.equal(approved.approvalId, issued.record.approvalId);
 });

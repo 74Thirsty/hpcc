@@ -87,7 +87,7 @@ export class SurveillanceEngine {
   }
 
   ingest(event: SurveillanceEvent): readonly StrategyAlert[] {
-    validateEvent(event);
+    validateSurveillanceEvent(event);
     if (this.seen.has(event.id)) { this.duplicates += 1; return []; }
     if (this.processed >= this.maxEvents) throw new Error('surveillance backpressure: event capacity reached');
     this.seen.add(event.id);
@@ -142,10 +142,25 @@ export class SurveillanceEngine {
     for (const state of this.state.values()) if (!TERMINAL.has(state)) activeSetups += 1;
     return { processedEvents: this.processed, duplicateEvents: this.duplicates, activeSetups, alertCount: this.alerts.size };
   }
+
+  /** Current lifecycle state for a strategy/instrument subscription; unseen pairs are dormant. */
+  stateFor(strategyId: string, instrument: string): SurveillanceState {
+    if (typeof strategyId !== 'string' || strategyId.trim() === '' || typeof instrument !== 'string' || instrument.trim() === '') {
+      throw new Error('strategy id and instrument are required');
+    }
+    return this.state.get(`${strategyId}\0${instrument}`) ?? 'DORMANT';
+  }
 }
 
-function validateEvent(event: SurveillanceEvent): void {
-  if (!event || typeof event !== 'object' || !event.id.trim() || !event.instrument.trim()) throw new Error('event id and instrument are required');
-  if (!Number.isFinite(event.occurredAt) || !Number.isFinite(event.receivedAt) || event.receivedAt < event.occurredAt) throw new Error('event timestamps are invalid');
-  if (!event.payload || typeof event.payload !== 'object' || Array.isArray(event.payload)) throw new Error('event payload must be an object');
+export function validateSurveillanceEvent(event: SurveillanceEvent): void {
+  if (!event || typeof event !== 'object' || typeof event.id !== 'string' || !event.id.trim()
+      || typeof event.instrument !== 'string' || !event.instrument.trim()) {
+    throw new Error('event id and instrument are required');
+  }
+  if (!Number.isFinite(event.occurredAt) || !Number.isFinite(event.receivedAt) || event.receivedAt < event.occurredAt) {
+    throw new Error('event timestamps are invalid');
+  }
+  if (!event.payload || typeof event.payload !== 'object' || Array.isArray(event.payload)) {
+    throw new Error('event payload must be an object');
+  }
 }

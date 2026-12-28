@@ -21,6 +21,8 @@ export interface TradingLifecyclePorts {
   risk(input: { signal: Extract<VwapSignal, { status: 'SIGNAL' }>; account: SimulatedAccount }): Promise<RiskDecision>;
   reservations: ExecutionReservationPort;
   simulator: { fill(input: { accountId: string; assignmentId: string; idempotencyKey: string; instrument: string; direction: 'LONG' | 'SHORT'; price: number; quantity: number }): Promise<SimulatedFill> };
+  /** Optional automated fill-to-position/outcome registration hook. */
+  onPositionOpened?(input: { tenantId: string; accountId: string; assignmentId: string; position: OpenPosition }): Promise<void> | void;
 }
 
 export function createDeterministicSimulator(): TradingLifecyclePorts['simulator'] {
@@ -94,6 +96,14 @@ export function createTradingLifecycle(ports: TradingLifecyclePorts) {
           entry: execution.price, stop: signal.stop, target: signal.target, status: 'OPEN',
         };
         transitions.push({ from: 'SIMULATED_FILL', to: 'POSITION_OPEN', reason: position.id });
+        if (ports.onPositionOpened) {
+          await ports.onPositionOpened({
+            tenantId: input.account.tenantId,
+            accountId: input.account.id,
+            assignmentId: input.assignmentId,
+            position,
+          });
+        }
         const result: LifecycleResult = { status: 'POSITION_OPEN', execution, position, transitions };
         processed.set(key, result);
         return result;

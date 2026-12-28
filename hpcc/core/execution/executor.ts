@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { OrganizationGraph } from '../organization/registry.ts';
-import { authorizeOrThrow, type ApprovalRecord, type GovernanceAuditEvent } from '../governance/authorization.ts';
+import { authorizeOrThrow, type ApprovalAuthority, type ApprovalRecord, type GovernanceAuditEvent } from '../governance/authorization.ts';
 import type { SopRegistry } from './sop.ts';
 import type { WorkflowRegistry } from './pipelines.ts';
 import type { WorkflowScheduler } from './scheduler.ts';
@@ -40,6 +40,7 @@ export interface WorkflowExecutorOptions {
   handlers: Readonly<Record<string, StepHandler>>;
   scheduler?: WorkflowScheduler;
   sops?: SopRegistry;
+  approvalLedger?: ApprovalAuthority;
   audit?: (event: WorkflowAuditEvent | GovernanceAuditEvent) => void;
   clock?: () => number;
   defaultMaxAttempts?: number;
@@ -60,6 +61,7 @@ export class WorkflowExecutor {
   private readonly handlers: Readonly<Record<string, StepHandler>>;
   private readonly scheduler?: WorkflowScheduler;
   private readonly sops?: SopRegistry;
+  private readonly approvalLedger?: ApprovalAuthority;
   private readonly audit?: (event: WorkflowAuditEvent | GovernanceAuditEvent) => void;
   private readonly clock: () => number;
   private readonly defaultMaxAttempts: number;
@@ -76,6 +78,7 @@ export class WorkflowExecutor {
     this.handlers = options.handlers;
     this.scheduler = options.scheduler;
     this.sops = options.sops;
+    this.approvalLedger = options.approvalLedger;
     this.audit = options.audit;
     this.clock = options.clock ?? (() => Date.now());
     this.defaultMaxAttempts = options.defaultMaxAttempts ?? 1;
@@ -91,6 +94,7 @@ export class WorkflowExecutor {
     context?: Record<string, unknown>;
     idempotencyKey?: string;
     runId?: string;
+    /** Untrusted caller claims are ignored; approval authority comes from the injected ledger. */
     approvals?: readonly ApprovalRecord[];
   }): Promise<WorkflowRun> {
     if (!input || !nonEmpty(input.workflowId) || !nonEmpty(input.tenantId) || !nonEmpty(input.positionId) || !nonEmpty(input.jurisdiction)) {
@@ -114,7 +118,6 @@ export class WorkflowExecutor {
       input: input.input,
       context: {
         ...(input.context ?? {}),
-        ...(input.approvals === undefined ? {} : { __approvals: input.approvals }),
       },
       ...(input.idempotencyKey === undefined ? {} : { idempotencyKey: input.idempotencyKey }),
       now: this.clock(),
@@ -126,7 +129,7 @@ export class WorkflowExecutor {
       jurisdiction: run.jurisdiction,
       capability: definition.capability,
       now: run.createdAt,
-    }, this.audit);
+    }, this.audit, this.approvalLedger ? { approvalLedger: this.approvalLedger } : {});
     run.context.__startAuthorizationId = decision.decisionId;
     let saved: WorkflowRun;
     try {
@@ -178,9 +181,8 @@ export class WorkflowExecutor {
               capability: step.capability ?? definition.capability,
               approvalRequired: step.requiresApproval === true,
               approvalScopeId: run.runId,
-              approvals: (run.context.__approvals as readonly ApprovalRecord[] | undefined) ?? [],
               now: startedAt,
-            }, this.audit);
+            }, this.audit, this.approvalLedger ? { approvalLedger: this.approvalLedger } : {});
             const handler = this.handlers[step.handler];
             if (!handler) throw new Error(`workflow handler is not registered: ${step.handler}`);
             const result = await handler({ run: structuredClone(run), definition, step, attempt, tenantId: run.tenantId }) ?? {};

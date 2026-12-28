@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHpccRuntime } from '../core/application/runtime.ts';
+import { STRATAGEM_STRATEGY_DOMAIN } from '../adapters/stratagem/strategy-domain.ts';
+
 import type { BreakoutInput } from '../core/trading/strategies/breakout-continuation.ts';
 import type { AdaptiveInput } from '../core/trading/strategies/adaptive-moving-averages.ts';
 import type { DcaInput } from '../core/trading/strategies/dca.ts';
@@ -97,7 +99,7 @@ const imbalanceInput: BidAskImbalanceInput = {
   quote: { bid: 99.9, ask: 100.1, observedAt: Date.now(), maxAge: 60_000, bidSize: 180, askSize: 20 },
 };
 function runtime() {
-  return createHpccRuntime({ organization, contextSources: sources, countTokens: (text) => text.length });
+  return createHpccRuntime({ strategyDomain: STRATAGEM_STRATEGY_DOMAIN, organization, contextSources: sources, countTokens: (text) => text.length });
 }
 
 test('canonical runtime dispatches STRATEGY-044 by exact ID within authorized position scope', () => {
@@ -238,7 +240,7 @@ test('canonical runtime dispatches STRATEGY-025 by exact ID within authorized po
   assert.equal(coverage.total, 101);
   assert.equal(coverage.integrated, 101);
   assert.equal(coverage.executableDetectors, 101);
-  assert.equal(coverage.surveillanceBoundDetectors, 3);
+  assert.equal(coverage.surveillanceBoundDetectors, 101);
   assert.equal(coverage.runtimeIntegratedDetectors, 101);
   assert.equal(coverage.policyOnly, 0);
   assert.equal(coverage.setupGateOnly, 0);

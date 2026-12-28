@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHpccRuntime } from '../core/application/runtime.ts';
+import { STRATAGEM_STRATEGY_DOMAIN } from '../adapters/stratagem/strategy-domain.ts';
+
 
 const organization = {
   organizationId: 'stratagem',
   positions: [{ id: 'strategy-engineer', departmentId: 'engineering', parentPositionId: null, jurisdiction: ['trading:research'], capabilities: ['strategy:evaluate'] }],
 };
 const sources = [{ id: 'rules', version: '1', layer: 0, authority: 'APPROVED' as const, required: true, text: 'No authority bypass.', positionIds: [], jurisdictions: [] }];
-const runtime = () => createHpccRuntime({ tenantId: 'stratagem', organization, contextSources: sources, countTokens: (text) => text.length });
+const runtime = () => createHpccRuntime({ strategyDomain: STRATAGEM_STRATEGY_DOMAIN, tenantId: 'stratagem', organization, contextSources: sources, countTokens: (text) => text.length });
 
 const now = Date.now();
 const freshQuote = (bid: number, ask: number) => ({ bid, ask, observedAt: now, maxAge: 60_000 });

@@ -3,6 +3,7 @@ import type { ModelDefinition, ModelModality, ModelRegistry, ModelScope } from '
 import type { ModelProviderDefinition, ProviderRegistry } from './providers.ts';
 
 export type TaskComplexity = 'LOW' | 'MEDIUM' | 'HIGH';
+export type ModelUrgency = 'LOW' | 'NORMAL' | 'HIGH' | 'CRITICAL';
 
 export interface ModelRoutingRequest {
   positionId: string;
@@ -13,6 +14,8 @@ export interface ModelRoutingRequest {
   minContextWindow?: number;
   maxInputCostPerMillion?: number;
   complexity?: TaskComplexity;
+  urgency?: ModelUrgency;
+  maxLatencyMs?: number;
   preferredModelId?: string;
   now?: number;
 }
@@ -50,7 +53,31 @@ export interface ModelRouter {
 }
 
 const COMPLEXITY_ORDER: Readonly<Record<TaskComplexity, number>> = { LOW: 0, MEDIUM: 1, HIGH: 2 };
+const URGENCY_SCORING: Readonly<Record<ModelUrgency, { reliability: number; latency: number }>> = {
+  LOW: { reliability: 0, latency: 0 },
+  NORMAL: { reliability: 10, latency: 5 },
+  HIGH: { reliability: 30, latency: 12 },
+  CRITICAL: { reliability: 60, latency: 25 },
+};
 const nonEmpty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+const finiteNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+
+function metadataMetric(metadata: Record<string, unknown> | undefined, key: string): number | undefined {
+  const value = metadata?.[key];
+  return finiteNumber(value) && value >= 0 ? value : undefined;
+}
+
+function candidateReliability(model: ModelDefinition, provider: ModelProviderDefinition | undefined): number {
+  const providerReliability = metadataMetric(provider?.metadata, 'reliability');
+  if (providerReliability !== undefined && providerReliability <= 1) return providerReliability;
+  const modelReliability = metadataMetric(model.metadata, 'reliability');
+  if (modelReliability !== undefined && modelReliability <= 1) return modelReliability;
+  return 0.5;
+}
+
+function candidateLatencyMs(model: ModelDefinition, provider: ModelProviderDefinition | undefined): number | undefined {
+  return metadataMetric(provider?.metadata, 'latencyMs') ?? metadataMetric(model.metadata, 'latencyMs');
+}
 
 function stringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(nonEmpty);
@@ -77,6 +104,12 @@ function validateRequest(request: ModelRoutingRequest): void {
   }
   if (request.complexity !== undefined && !Object.hasOwn(COMPLEXITY_ORDER, request.complexity)) {
     throw new Error('invalid task complexity');
+  }
+  if (request.urgency !== undefined && !Object.hasOwn(URGENCY_SCORING, request.urgency)) {
+    throw new Error('invalid task urgency');
+  }
+  if (request.maxLatencyMs !== undefined && (!finiteNumber(request.maxLatencyMs) || request.maxLatencyMs <= 0)) {
+    throw new Error('invalid routing latency ceiling');
   }
   if (request.preferredModelId !== undefined && !nonEmpty(request.preferredModelId)) {
     throw new Error('invalid preferred model id');
@@ -120,21 +153,32 @@ function evaluateCandidate(
       reasons.push('provider_not_eligible');
     }
   }
+  if (request.maxLatencyMs !== undefined) {
+    const latencyMs = candidateLatencyMs(model, provider);
+    if (latencyMs !== undefined && latencyMs > request.maxLatencyMs) reasons.push('latency_exceeds_budget');
+  }
   if (reasons.length > 0) return { reasons };
   const complexity = request.complexity ?? 'MEDIUM';
   const complexityFit = COMPLEXITY_ORDER[complexity];
-  const score =
+  let score =
     (request.preferredModelId === model.id ? 1_000 : 0) +
     requiredCapabilities.length * 20 +
     requiredModalities.length * 5 +
     Math.min(model.contextWindow, 1_000_000) / 100_000 +
     complexityFit * 2 -
     modelCost(model);
+  if (request.urgency !== undefined) {
+    const weights = URGENCY_SCORING[request.urgency];
+    score += (candidateReliability(model, provider) - 0.5) * weights.reliability;
+    const latencyMs = candidateLatencyMs(model, provider);
+    if (latencyMs !== undefined) score -= (latencyMs / 1000) * weights.latency;
+  }
   const candidateReasons = [
     'capabilities_satisfied',
     'context_window_satisfied',
     'within_cost_budget',
     ...(request.preferredModelId === model.id ? ['preferred_model'] : []),
+    ...(request.urgency === undefined ? [] : [`urgency_${request.urgency.toLowerCase()}`]),
     ...(providers ? ['provider_eligible'] : ['provider_registry_not_configured']),
   ];
   return {

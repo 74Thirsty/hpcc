@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHpccRuntime } from '../core/application/runtime.ts';
+import { STRATAGEM_STRATEGY_DOMAIN } from '../adapters/stratagem/strategy-domain.ts';
+
 import type { PivotPointInput } from '../core/trading/strategies/pivot-point-strategies.ts';
 
 const organization = {
@@ -18,7 +20,7 @@ const input: PivotPointInput = {
 };
 
 function runtime() {
-  return createHpccRuntime({ organization, contextSources, countTokens: (text) => text.length });
+  return createHpccRuntime({ strategyDomain: STRATAGEM_STRATEGY_DOMAIN, organization, contextSources, countTokens: (text) => text.length });
 }
 
 test('canonical runtime dispatches STRATEGY-008 by exact ID under position jurisdiction', () => {

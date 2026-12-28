@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHpccRuntime } from '../core/application/runtime.ts';
+import { STRATAGEM_STRATEGY_DOMAIN } from '../adapters/stratagem/strategy-domain.ts';
+
 import { getStrategyDefinition } from '../core/trading/strategies/catalog.ts';
 
 const REMAINING_STRATEGY_IDS = [
@@ -30,7 +32,7 @@ const REMAINING_STRATEGY_IDS = [
 ];
 
 function runtime() {
-  return createHpccRuntime({
+  return createHpccRuntime({ strategyDomain: STRATAGEM_STRATEGY_DOMAIN,
     organization: {
       organizationId: 'stratagem',
       positions: [{
@@ -68,7 +70,7 @@ test('newly integrated strategy dispatch still enforces position jurisdiction an
     () => service.evaluateStrategy('strategy-engineer', 'trading:live', 'adv_market_profile', {} as never),
     /jurisdiction/i,
   );
-  const unprivileged = createHpccRuntime({
+  const unprivileged = createHpccRuntime({ strategyDomain: STRATAGEM_STRATEGY_DOMAIN,
     organization: {
       organizationId: 'stratagem',
       positions: [{

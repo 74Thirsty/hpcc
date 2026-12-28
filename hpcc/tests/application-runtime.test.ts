@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHpccRuntime, createHpccRuntimeFromConfig } from '../core/application/runtime.ts';
+import { ASSE_RUNTIME_SERVICES } from '../adapters/asse/runtime-services.ts';
 import { STRATEGY_001_SURVEILLANCE_CONTRACT } from '../core/trading/strategies/adaptive-moving-averages-contract.ts';
+import { STRATEGY_002_SURVEILLANCE_CONTRACT } from '../core/trading/strategies/breakout-continuation-contract.ts';
 
 const organization = {
   organizationId: 'stratagem',
@@ -33,6 +35,19 @@ test('runtime compiles task context only for a registered position and its juris
   assert.equal(health.checks.brokerage, 'BLOCKED');
 });
 
+test('canonical runtime compilation includes approved context scoped to an ancestor position', () => {
+  const ancestorSource = {
+    id: 'ancestor-governance', version: '1', layer: 0, authority: 'APPROVED' as const, required: true,
+    text: 'Inherited restriction from owner.', positionIds: ['owner'], jurisdictions: ['org:all'],
+  };
+  const runtime = createHpccRuntime({ organization, contextSources: [ancestorSource], countTokens: tokenCount });
+  const compiled = runtime.compileAssignment({
+    id: 'child-task', positionId: 'engineer', jurisdiction: 'hpcc',
+    requiredSourceIds: [], tokenBudget: 32,
+  });
+  assert.ok(compiled.included.some((item) => item.id === 'ancestor-governance' && item.inherited));
+  assert.deepEqual(compiled.manifest.lineage, ['owner', 'engineer']);
+});
 test('runtime rejects assignment jurisdiction not granted to the registered position', () => {
   const runtime = createHpccRuntime({ organization, contextSources: sources, countTokens: tokenCount });
   assert.throws(() => runtime.compileAssignment({
@@ -60,6 +75,7 @@ test('runtime routes authorized market events through the ASSE detector and emit
   };
   const runtime = createHpccRuntime({
     organization: authorizedOrganization, contextSources: sources, countTokens: tokenCount,
+    runtimeServices: ASSE_RUNTIME_SERVICES,
     surveillance: { maxEvents: 10, contracts: [STRATEGY_001_SURVEILLANCE_CONTRACT] },
   });
   const bars = Array.from({ length: 60 }, (_, index) => {
@@ -95,9 +111,9 @@ test('runtime recovers journaled market events into a fresh surveillance engine'
   const bars = Array.from({ length: 60 }, (_, index) => { const close = 100 + index; return { timestamp: index * 60_000, high: close + 1, low: close - 1, close, volume: 100 }; });
   const now = Date.now();
   const event = { id: 'recovery-candle', kind: 'CANDLE' as const, instrument: 'TEST', occurredAt: now, receivedAt: now, payload: { timeframe: '1d', bars, quote: { bid: 158.9, ask: 159.1, observedAt: now, maxAge: 60_000 } } };
-  const first = createHpccRuntime({ organization: authorizedOrganization, contextSources: sources, countTokens: tokenCount, surveillanceJournal: journal });
+  const first = createHpccRuntime({ organization: authorizedOrganization, contextSources: sources, countTokens: tokenCount, runtimeServices: ASSE_RUNTIME_SERVICES, surveillanceJournal: journal, surveillance: { maxEvents: 10, contracts: [STRATEGY_001_SURVEILLANCE_CONTRACT, STRATEGY_002_SURVEILLANCE_CONTRACT] } });
   assert.equal((await first.ingestSurveillanceEvent('engineer', 'hpcc', event)).length, 2);
-  const restarted = createHpccRuntime({ organization: authorizedOrganization, contextSources: sources, countTokens: tokenCount, surveillanceJournal: journal });
+  const restarted = createHpccRuntime({ organization: authorizedOrganization, contextSources: sources, countTokens: tokenCount, runtimeServices: ASSE_RUNTIME_SERVICES, surveillanceJournal: journal, surveillance: { maxEvents: 10, contracts: [STRATEGY_001_SURVEILLANCE_CONTRACT, STRATEGY_002_SURVEILLANCE_CONTRACT] } });
   assert.deepEqual(await restarted.recoverSurveillance('engineer', 'hpcc'), { replayed: 1, alerts: 2 });
   assert.deepEqual(await restarted.recoverSurveillance('engineer', 'hpcc'), { replayed: 1, alerts: 0 });
 });
@@ -114,6 +130,7 @@ test('runtime rejects a surveillance replay cursor that does not advance', async
     },
     contextSources: sources,
     countTokens: tokenCount,
+    runtimeServices: ASSE_RUNTIME_SERVICES,
     surveillanceJournal: {
       async append() { return true; },
       async replay() { return []; },

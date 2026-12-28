@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHpccRuntimeFromConfig } from './runtime.ts';
+import { STRATAGEM_STRATEGY_DOMAIN } from '../../adapters/stratagem/strategy-domain.ts';
 
 function parseArgs(args: readonly string[]): { check: boolean; configPath: string } {
   let check = false;
@@ -25,7 +26,7 @@ export async function runApplicationCli(args: readonly string[] = process.argv.s
     const parsed = parseArgs(args);
     const configPath = resolve(parsed.configPath);
     const config = JSON.parse(await readFile(configPath, 'utf8')) as unknown;
-    const runtime = createHpccRuntimeFromConfig(config, (text) => Math.ceil(text.length / 4));
+    const runtime = createHpccRuntimeFromConfig(config, (text) => Math.ceil(text.length / 4), undefined, STRATAGEM_STRATEGY_DOMAIN);
     process.stdout.write(`${JSON.stringify(runtime.health())}\n`);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'runtime initialization failed';

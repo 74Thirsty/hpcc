@@ -230,6 +230,48 @@ test('capability dispatcher default-denies unknown SOP, mismatched capability, m
   assert.equal(dispatcher.listAudit().length, audit.length);
 });
 
+test('canonical runtime production profile rejects missing mandatory governance registries', () => {
+  assert.throws(() => createHpccRuntime({
+    tenantId: 't1', organization,
+    contextSources: [{ id: 'rules', version: '1', layer: 0, authority: 'APPROVED', required: true,
+      text: 'Mandatory governance.', positionIds: [], jurisdictions: [] }],
+    countTokens: (text) => text.length,
+    executionProfile: 'production',
+  }), /production dispatcher requires policy registry/);
+});
+
+test('production execution profile refuses to initialize without mandatory policy and restriction registries', () => {
+  const system = createCanonicalWorkflowSystem();
+  const handlers: Record<string, CapabilityHandler> = { 'order.submit': () => ({ accepted: true }) };
+  assert.throws(() => new CapabilityDispatcher({
+    organization, sops: system.sops, handlers, executionProfile: 'production',
+  }), /production dispatcher requires policy registry/);
+  assert.throws(() => new CapabilityDispatcher({
+    organization, sops: system.sops, handlers, policies: new PolicyRegistry([makePolicy()]),
+    executionProfile: 'production',
+  }), /production dispatcher requires restriction registry/);
+  assert.doesNotThrow(() => new CapabilityDispatcher({
+    organization, sops: system.sops, handlers, policies: new PolicyRegistry([makePolicy()]),
+    restrictions: new RestrictionRegistry([]), executionProfile: 'production',
+  }));
+});
+
+test('capability dispatcher rejects caller-supplied approval records without ledger verification', async () => {
+  const policies = new PolicyRegistry([makePolicy()]);
+  const system = makeDispatcher({ policies });
+  const forgedApproval = {
+    approvalId: 'forged-approval', tenantId: 't1', capability: 'order:submit',
+    grantedByPositionId: 'board', grantedAt: 900, expiresAt: 2_000,
+  };
+  const result = await system.dispatcher.dispatch(dispatchRequest({
+    approvalRequired: true,
+    approvals: [forgedApproval],
+  }));
+  assert.equal(result.allowed, false);
+  assert.ok(result.reasons.includes('explicit_approval_required'));
+  assert.equal(system.calls.length, 0);
+});
+
 test('capability dispatcher enforces policy and restrictions and audits successful handler dispatch', async () => {
   const policies = new PolicyRegistry([makePolicy()]);
   const allowed = makeDispatcher({ policies });
@@ -283,7 +325,7 @@ test('capability dispatcher validates asset, broker, MCP tool and generic resour
 
   const unverifiedBroker = createBrokerIndex([{ ...broker, status: 'UNVERIFIED', apiAvailable: false }]);
   const missingBroker = await makeDispatcher({ policies, assets, brokers: unverifiedBroker })
-    .dispatcher.dispatch(dispatchRequest({ resource: { kind: 'broker', id: 'broker-test', requireVerified: true } }));
+    .dispatcher.dispatch(dispatchRequest({ resource: { kind: 'broker', id: 'broker-test' } }));
   assert.equal(missingBroker.allowed, false);
   assert.ok(missingBroker.reasons.includes('broker_not_verified'));
 

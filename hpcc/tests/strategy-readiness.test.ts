@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHpccRuntime } from '../core/application/runtime.ts';
+import { STRATAGEM_STRATEGY_DOMAIN } from '../adapters/stratagem/strategy-domain.ts';
+
 import { getStrategyDefinition } from '../core/trading/strategies/catalog.ts';
 
-const runtime = createHpccRuntime({
+const runtime = createHpccRuntime({ strategyDomain: STRATAGEM_STRATEGY_DOMAIN,
   organization: { organizationId: 'stratagem', positions: [] },
   contextSources: [{ id: 'rules', version: '1', layer: 0, authority: 'APPROVED', required: true, text: 'Rules', positionIds: [], jurisdictions: [] }],
   countTokens: (text) => text.length,
@@ -27,7 +29,7 @@ test('strategy maturity reports catalog, integrated, tested and execution capabi
     notImplemented: 0,
     registeredStrategies: 101,
     executableDetectors: 101,
-    surveillanceBoundDetectors: 3,
+    surveillanceBoundDetectors: 101,
     runtimeIntegratedDetectors: 101,
     independentlyValidatedDetectors: 0,
     endToEndValidatedDetectors: 0,
