@@ -15,6 +15,7 @@ import {
 } from '../core/trading/order-lifecycle.ts';
 import { InMemoryPositionRepository } from '../core/trading/position-lifecycle.ts';
 import { ASSE_RUNTIME_SERVICES } from '../adapters/asse/runtime-services.ts';
+import { parseTradingConfiguration } from '../core/application/trading-configuration.ts';
 
 const orderInput = {
   tenantId: 'tenant-a',
@@ -400,19 +401,51 @@ test('runtime authorizes account, order, reconciliation, cancellation, recovery 
       },
     ],
   };
+  let currentDailyLossPct = 0;
+  let currentTradeLossPct = 0.5;
+  let currentAggregateLossPct = 0.5;
   const makeRuntime = () => createHpccRuntime({
     organization, contextSources: [], countTokens: () => 0,
+    tradingConfiguration: parseTradingConfiguration({
+      TRADING_ENABLED: 'true', AUTONOMOUS_TRADING_ENABLED: 'true', EQUITY_TRADING_ENABLED: 'true',
+      OPTIONS_TRADING_ENABLED: 'false', CRYPTO_TRADING_ENABLED: 'false', FOREX_TRADING_ENABLED: 'false',
+      FUTURES_TRADING_ENABLED: 'false', SHORT_SELLING_ENABLED: 'false', MARGIN_TRADING_ENABLED: 'false',
+      OVERNIGHT_POSITIONS_ENABLED: 'false', EXTENDED_HOURS_TRADING_ENABLED: 'false', MAX_OPEN_POSITIONS: '1',
+      MAX_DAILY_LOSS_PCT: '1', MAX_PER_TRADE_LOSS_PCT: '1', MAX_AGGREGATE_LOSS_PCT: '3',
+    }),
+    assets: [{ id: 'AAPL', assetClass: 'equities', identifiers: { symbol: 'AAPL' }, venues: ['NASDAQ'],
+      brokerIds: ['broker:rh'], marketHours: ['regular'], restrictions: [], minimumOrder: { shares: 1 },
+      liquidity: {}, dataSources: ['fixture'], compatibleStrategyIds: ['scalp_vwap_reclaim'], version: 1 }],
     accounts, orders, orderExecution: executor, positionRepository: positions, runtimeServices: ASSE_RUNTIME_SERVICES,
+    tradingLossExposure: async () => ({ dailyLossPct: currentDailyLossPct, proposedTradeLossPct: currentTradeLossPct, aggregateLossPct: currentAggregateLossPct }),
   });
   const runtime = makeRuntime();
   const account = await runtime.registerTradingAccount('trader', 'trading', {
     accountId: 'acct', brokerId: 'broker:rh', buyingPower: 1_000, now: 1_000,
   });
   assert.equal(account.buyingPower, 1_000);
-  const result = await runtime.submitTradingOrder('trader', 'trading', {
-    ...orderInput, accountId: 'acct',
-  });
+  const concurrentResults = await Promise.allSettled([
+    runtime.submitTradingOrder('trader', 'trading', { ...orderInput, accountId: 'acct', idempotencyKey: 'runtime-concurrent-a' }),
+    runtime.submitTradingOrder('trader', 'trading', { ...orderInput, accountId: 'acct', idempotencyKey: 'runtime-concurrent-b' }),
+  ]);
+  assert.equal(concurrentResults.filter((entry) => entry.status === 'fulfilled').length, 1);
+  assert.equal(concurrentResults.filter((entry) => entry.status === 'rejected').length, 1);
+  const successfulSubmission = concurrentResults.find((entry) => entry.status === 'fulfilled');
+  assert.ok(successfulSubmission && successfulSubmission.status === 'fulfilled');
+  const result = successfulSubmission.value;
   assert.equal(result.order.status, 'SUBMITTED');
+  await assert.rejects(() => runtime.submitTradingOrder('trader', 'trading', { ...orderInput, accountId: 'acct', idempotencyKey: 'runtime-margin-denied', margin: true }), /MARGIN_TRADING_ENABLED/);
+  await assert.rejects(() => runtime.submitTradingOrder('trader', 'trading', { ...orderInput, accountId: 'acct', idempotencyKey: 'runtime-overnight-denied', overnight: true }), /OVERNIGHT_POSITIONS_ENABLED/);
+  await assert.rejects(() => runtime.submitTradingOrder('trader', 'trading', { ...orderInput, accountId: 'acct', idempotencyKey: 'runtime-extended-denied', extendedHours: true }), /EXTENDED_HOURS_TRADING_ENABLED/);
+  currentDailyLossPct = 1;
+  await assert.rejects(() => runtime.submitTradingOrder('trader', 'trading', { ...orderInput, accountId: 'acct', idempotencyKey: 'runtime-loss-denied' }), /MAX_DAILY_LOSS_PCT/);
+  currentDailyLossPct = 0;
+  currentTradeLossPct = 1.01;
+  await assert.rejects(() => runtime.submitTradingOrder('trader', 'trading', { ...orderInput, accountId: 'acct', idempotencyKey: 'runtime-per-trade-loss-denied' }), /MAX_PER_TRADE_LOSS_PCT/);
+  currentTradeLossPct = 0.5;
+  currentAggregateLossPct = 2.6;
+  await assert.rejects(() => runtime.submitTradingOrder('trader', 'trading', { ...orderInput, accountId: 'acct', idempotencyKey: 'runtime-aggregate-loss-denied' }), /MAX_AGGREGATE_LOSS_PCT/);
+  currentAggregateLossPct = 0.5;
   assert.equal((await runtime.getTradingOrder('viewer', 'trading', result.order.orderId))?.orderId, result.order.orderId);
   assert.equal((await runtime.listTradingOrders('viewer', 'trading', { openOnly: true })).length, 1);
   const partial = await runtime.reconcileTradingOrder('trader', 'trading', result.order.orderId, {

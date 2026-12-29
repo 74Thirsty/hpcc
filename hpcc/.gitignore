@@ -3,3 +3,8 @@ node_modules/
 __pycache__/
 *.py[cod]
 *.egg-info/
+
+# Owner-controlled local trading settings; keep production values out of Git.
+.env
+.env.*
+!.env.example

@@ -80,7 +80,7 @@ function createPorts() {
       };
     },
     async validateInstrument() { return { allowed: true }; },
-    async risk(input) { return { allowed: true, quantity: input.request.quantity, maxLoss: 50 }; },
+    async risk(input) { return { allowed: true, quantity: input.request.quantity, maxLoss: 50, dailyLossPct: 0, proposedTradeLossPct: 0.5, aggregateLossPct: 0.5 }; },
     async submitOrder(intent) {
       submits.push(intent);
       seq += 1;
@@ -106,6 +106,7 @@ function purchase(overrides: Partial<OwnerCommandRequest> = {}): OwnerCommandReq
 function makeRuntime(extra: Partial<Parameters<typeof createHpccRuntime>[0]> = {}): HpccRuntime {
   return createHpccRuntime({
     tenantId: 'stratagem', organization, contextSources, countTokens: (text) => text.length,
+    tradingConfiguration: { tradingEnabled: true, autonomousTradingEnabled: true, equityTradingEnabled: true, optionsTradingEnabled: true, cryptoTradingEnabled: true, forexTradingEnabled: true, futuresTradingEnabled: true, shortSellingEnabled: true, marginTradingEnabled: true, overnightPositionsEnabled: true, extendedHoursTradingEnabled: true, maxOpenPositions: 0, maxDailyLossPct: 100, maxPerTradeLossPct: 100, maxAggregateLossPct: 100 },
     ...extra,
   });
 }

@@ -45,7 +45,7 @@ function createFakePorts(events: string[] = []) {
       };
     },
     async validateInstrument() { return { allowed: true }; },
-    async risk(input) { return { allowed: true, quantity: input.request.quantity, maxLoss: 50, decisionId: 'risk-1' }; },
+    async risk(input) { return { allowed: true, quantity: input.request.quantity, maxLoss: 50, decisionId: 'risk-1', dailyLossPct: 0, proposedTradeLossPct: 0.5, aggregateLossPct: 0.5 }; },
     async submitOrder(intent) {
       submits.push(intent);
       events.push('order_submit');
@@ -80,6 +80,13 @@ function makeRuntime(ports: OwnerCommandPorts, options: {
     workflowRepository: options.repository ?? new InMemoryWorkflowRunRepository(),
     workflowHandlers: options.handlers ?? {},
     ownerCommandPorts: ports,
+    assets: [{ id: 'AAPL', assetClass: 'equities', identifiers: { ticker: 'AAPL' }, venues: ['TEST'], brokerIds: [], marketHours: ['regular'], restrictions: [], minimumOrder: { quantity: 1 }, liquidity: { tier: 'high' }, dataSources: ['test'], compatibleStrategyIds: [], version: 1 }],
+    tradingConfiguration: {
+      tradingEnabled: true, autonomousTradingEnabled: false, equityTradingEnabled: true, optionsTradingEnabled: true,
+      cryptoTradingEnabled: true, forexTradingEnabled: true, futuresTradingEnabled: true, shortSellingEnabled: false,
+      marginTradingEnabled: false, overnightPositionsEnabled: false, extendedHoursTradingEnabled: false,
+      maxOpenPositions: 0, maxDailyLossPct: 1, maxPerTradeLossPct: 1, maxAggregateLossPct: 1,
+    },
   });
 }
 
@@ -226,6 +233,31 @@ test('owner purchase immediately preempts lower-priority workflow, reports first
   assert.equal(scheduler.total, 2);
   assert.equal(scheduler.paused, 0);
   assert.equal(scheduler.done, 2);
+});
+
+test('Owner command path enforces activity gates and all three risk limits with autonomous trading disabled', async () => {
+  const margin = createFakePorts();
+  const marginResult = await makeRuntime(margin.ports).processOwnerCommand(purchaseRequest({ commandId: 'owner-margin-denied', margin: true }));
+  assert.notEqual(marginResult.status, 'EXECUTED');
+  assert.equal(margin.submits.length, 0);
+
+  const daily = createFakePorts();
+  daily.ports.risk = async (input) => ({ allowed: true, quantity: input.request.quantity, maxLoss: 50, dailyLossPct: 1, proposedTradeLossPct: 0.5, aggregateLossPct: 0.5 });
+  const dailyResult = await makeRuntime(daily.ports).processOwnerCommand(purchaseRequest({ commandId: 'owner-daily-loss-denied' }));
+  assert.notEqual(dailyResult.status, 'EXECUTED');
+  assert.equal(daily.submits.length, 0);
+
+  const perTrade = createFakePorts();
+  perTrade.ports.risk = async (input) => ({ allowed: true, quantity: input.request.quantity, maxLoss: 50, dailyLossPct: 0, proposedTradeLossPct: 1.01, aggregateLossPct: 0 });
+  const perTradeResult = await makeRuntime(perTrade.ports).processOwnerCommand(purchaseRequest({ commandId: 'owner-per-trade-loss-denied' }));
+  assert.notEqual(perTradeResult.status, 'EXECUTED');
+  assert.equal(perTrade.submits.length, 0);
+
+  const aggregate = createFakePorts();
+  aggregate.ports.risk = async (input) => ({ allowed: true, quantity: input.request.quantity, maxLoss: 50, dailyLossPct: 0, proposedTradeLossPct: 0.5, aggregateLossPct: 0.6 });
+  const aggregateResult = await makeRuntime(aggregate.ports).processOwnerCommand(purchaseRequest({ commandId: 'owner-aggregate-loss-denied' }));
+  assert.notEqual(aggregateResult.status, 'EXECUTED');
+  assert.equal(aggregate.submits.length, 0);
 });
 
 test('owner command idempotency survives runtime recreation with durable repository', async () => {

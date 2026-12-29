@@ -6,6 +6,8 @@ import type { WorkflowRegistry } from '../execution/pipelines.ts';
 import type { WorkflowScheduler } from '../execution/scheduler.ts';
 import type { StepHandler, WorkflowExecutor } from '../execution/executor.ts';
 import type { WorkflowRun } from '../execution/state.ts';
+import type { TradingConfiguration } from './trading-configuration.ts';
+import { evaluateConfiguredLossLimits } from './trading-configuration.ts';
 
 export type OwnerCommandAction = 'PURCHASE' | 'SALE';
 export type OwnerOrderType = 'MARKET' | 'LIMIT';
@@ -20,6 +22,9 @@ export interface OwnerCommandRequest {
   limitPrice?: number;
   jurisdiction: string;
   submittedAt: number;
+  margin?: boolean;
+  overnight?: boolean;
+  extendedHours?: boolean;
   actorPositionId?: string;
   credential?: string;
 }
@@ -44,6 +49,9 @@ export interface OwnerRiskDecision {
   maxLoss: number;
   reason?: string;
   decisionId?: string;
+  dailyLossPct?: number;
+  proposedTradeLossPct?: number;
+  aggregateLossPct?: number;
 }
 
 export interface OwnerOrderIntent {
@@ -56,6 +64,9 @@ export interface OwnerOrderIntent {
   quantity: number;
   orderType: OwnerOrderType;
   limitPrice?: number;
+  margin?: boolean;
+  overnight?: boolean;
+  extendedHours?: boolean;
 }
 
 export interface OwnerOrderReceipt {
@@ -125,13 +136,17 @@ export function validateOwnerCommandRequest(request: OwnerCommandRequest): strin
   }
   if (!nonEmpty(request.jurisdiction)) return 'jurisdiction_required';
   if (!Number.isFinite(request.submittedAt)) return 'submitted_at_required';
+  for (const key of ['margin', 'overnight', 'extendedHours'] as const) {
+    if (request[key] !== undefined && typeof request[key] !== 'boolean') return `${key}_must_be_boolean`;
+  }
   return null;
 }
 
 export function requestDigest(request: OwnerCommandRequest): string {
   return createHash('sha256').update(JSON.stringify([
     request.action, request.accountId, request.instrument, request.quantity,
-    request.orderType, request.limitPrice ?? null,
+    request.orderType, request.limitPrice ?? null, request.margin ?? false,
+    request.overnight ?? false, request.extendedHours ?? false,
   ])).digest('hex');
 }
 
@@ -156,6 +171,8 @@ export function createOwnerCommandHandlers(
   tenantId: string,
   sops: SopRegistry,
   clock: () => number = () => Date.now(),
+  getTradingConfiguration?: () => TradingConfiguration,
+  auditConfigurationDecision?: (event: { decision: string; allowed: boolean; reason: string }) => void,
 ): Record<string, StepHandler> {
   if (!ports || !reference || !nonEmpty(tenantId) || !sops) throw new Error('owner command ports, execution reference, tenant and SOP registry are required');
   const handlers: Record<string, StepHandler> = {};
@@ -238,6 +255,18 @@ export function createOwnerCommandHandlers(
       }
       if (decision.quantity > request.quantity) throw new Error('risk quantity exceeds owner request');
       if (!Number.isFinite(decision.maxLoss) || decision.maxLoss < 0) throw new Error('risk decision max loss is invalid');
+      const config = getTradingConfiguration?.();
+      if (!config) throw new Error('Owner command risk limits require centralized trading configuration');
+      if (decision.dailyLossPct === undefined || decision.proposedTradeLossPct === undefined || decision.aggregateLossPct === undefined) {
+        throw new Error('Owner command risk decision lacks daily, proposed-trade, and aggregate loss exposure percentages');
+      }
+      const lossDecision = evaluateConfiguredLossLimits(config, {
+        dailyLossPct: decision.dailyLossPct,
+        proposedTradeLossPct: decision.proposedTradeLossPct,
+        aggregateLossPct: decision.aggregateLossPct,
+      });
+      auditConfigurationDecision?.({ decision: 'owner-command-loss-limits', allowed: lossDecision.allowed, reason: lossDecision.reason });
+      if (!lossDecision.allowed) throw new Error(`trading configuration denied Owner command: ${lossDecision.reason}`);
       return {
         output: { allowed: true, quantity: decision.quantity, maxLoss: decision.maxLoss, decisionId: decision.decisionId ?? null },
         context: { __risk: decision },
@@ -263,6 +292,9 @@ export function createOwnerCommandHandlers(
         quantity,
         orderType: request.orderType,
         ...(request.limitPrice === undefined ? {} : { limitPrice: request.limitPrice }),
+        ...(request.margin === undefined ? {} : { margin: request.margin }),
+        ...(request.overnight === undefined ? {} : { overnight: request.overnight }),
+        ...(request.extendedHours === undefined ? {} : { extendedHours: request.extendedHours }),
       };
       return { output: intent, context: { __orderIntent: intent } };
     });

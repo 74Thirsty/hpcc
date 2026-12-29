@@ -58,7 +58,7 @@ function createFakePorts() {
       };
     },
     async validateInstrument() { return { allowed: true }; },
-    async risk(input) { return { allowed: true, quantity: input.request.quantity, maxLoss: 50, decisionId: 'risk-web-1' }; },
+    async risk(input) { return { allowed: true, quantity: input.request.quantity, maxLoss: 50, decisionId: 'risk-web-1', dailyLossPct: 0, proposedTradeLossPct: 0.5, aggregateLossPct: 0.5 }; },
     async submitOrder(intent) {
       submits.push(intent);
       sequence += 1;
@@ -100,6 +100,8 @@ async function startCenter(overrides: Partial<HpccRuntimeOptions> = {}) {
     organization,
     contextSources: sources,
     countTokens: (text) => text.length,
+    tradingConfiguration: { tradingEnabled: true, autonomousTradingEnabled: true, equityTradingEnabled: true, optionsTradingEnabled: true, cryptoTradingEnabled: true, forexTradingEnabled: true, futuresTradingEnabled: true, shortSellingEnabled: true, marginTradingEnabled: true, overnightPositionsEnabled: true, extendedHoursTradingEnabled: true, maxOpenPositions: 0, maxDailyLossPct: 100, maxPerTradeLossPct: 100, maxAggregateLossPct: 100 },
+    assets: [{ id: 'AAPL', assetClass: 'equities', identifiers: { ticker: 'AAPL' }, venues: ['TEST'], brokerIds: [], marketHours: ['regular'], restrictions: [], minimumOrder: { quantity: 1 }, liquidity: { tier: 'high' }, dataSources: ['test'], compatibleStrategyIds: [], version: 1 }],
     ...overrides,
   });
   const { center, server } = createWebCommandCenterServer({ runtime, authenticate: webAuthenticate });

@@ -1,10 +1,14 @@
 # HPCC Implementation Traceability Register
 
-Snapshot: 2026-12-28 (local working tree; no commit, push, deployment or production cutover)
+Snapshot: 2026-12-29 (local working tree; no commit, push, deployment or production cutover)
 Authority: ST-ENG-HPCC-003 Rev 001, ST-ENG-HPCC-003-A001, ST-ENG-HPCC-003-A002, ST-ENG-HPCC-COMPLETION-001, ST-ENG-HPCC-CONTINUATION-002, ST-ENG-HPCC-CONTINUATION-002-A001, and ST-ENG-HPCC-004-A002
 Repository baseline: `06c92be121edef96ee8f18eac892e107bafdf003`; implementation HEAD read from Git is `92c0e0183109a419696e94b881a3084a75901206` with uncommitted working-tree changes.
 
 This register records observed evidence, not completion. A row status applies to the whole requirement; partial source code or local tests do not imply acceptance. Status vocabulary is restricted to: `NOT IMPLEMENTED`, `PARTIALLY IMPLEMENTED`, `IMPLEMENTED — NOT INTEGRATED`, `INTEGRATED — NOT VERIFIED`, `VERIFIED`, `BLOCKED`. `BLOCKED` is used only where an external/prohibited condition prevents the remaining verification (for example unverified secret identity or prohibited production deployment), not as a substitute for unfinished local work. Local automated tests, isolated PostgreSQL runs and injected-transport tests are not independent validation, end-to-end validation, execution capability, operational verification or production evidence.
+
+## ST-ENG-HPCC-005 corrective evidence
+
+`core/application/config.ts` now provides the typed `ApplicationConfiguration` loader, dotenv loading that never overrides service-manager environment variables, and validation for trading, drawdown, capital/sizing/holding, cadence, endpoint, brokerage, market-data and model settings. `core/application/operational.ts` passes one validated snapshot into the canonical runtime and keeps the normal `uv run hpcc` process alive until shutdown. `core/application/daily-drawdown.ts` persists brokerage-equity baselines, applies the configured UTC rollover, adjusts for external transfers, and blocks only risk-increasing orders after the configured portfolio drawdown is reached; `reduceOnly`/Owner sale paths remain available. Evidence: `tests/daily-drawdown.test.ts`, `tests/trading-configuration.test.ts`, `tests/operational-application.test.ts`, `npm run typecheck`. External brokerage, market-data and production persistence remain unavailable in this workspace, so production readiness is not claimed.
 
 ## Current strategy progress
 
@@ -24,7 +28,7 @@ This register records observed evidence, not completion. A row status applies to
 | Setup-gate-only entries | 0 | STRATEGY-006 Grid has grid execution, order and position-management helpers |
 | Runtime-integrated quantitative/trading path | 1 local path | `createHpccRuntime` records outcomes, derives posterior for ranking and alert qualification, resolves verified broker/asset fee schedules with provenance (`estimateVerifiedExecutionCosts`, `qualifyAlertWithVerifiedCosts`), registers simulated fills into durable positions and closes tracked positions into net outcomes via `PositionOutcomeTracker`; replay/walk-forward with verified costs and leakage controls added; durable simulated order/account lifecycle with idempotent reservations, reconciliation/cancel/reject/expire/timeout recovery and runtime-authorized account/order APIs added. Still no live broker fee feed, autonomous scan loop over live data, cross-process fault drill or live execution. |
 | Requirement reconciliation | 44 rows present | `docs/HPCC-REQUIREMENTS-REGISTRY.csv` has policy, safety, execution, context, resource, adapter, intelligence, web and ASSE rows with current evidence statuses; statuses distinguish local implementation/integration from external verification |
-| Full local test baseline | Reconciled | `npm test` invokes `scripts/verify-tests.sh`: 169 files discovered, 164 executable suites, 5 zero-byte placeholders, 581 declared cases, 579 passed, 0 failed, 2 skipped (`HPCC_TEST_DATABASE_URL` unset), 0 cases not executed. The earlier 580-pass/582-total claim conflated the declared-case total with skipped cases and is superseded by this machine-readable case-level result. |
+| Full local test baseline | Reconciled | `npm test` invokes `scripts/verify-tests.sh`: 166/171 executable suites executed (5 zero-byte placeholders), 591 cases discovered, 589 passed, 0 failed, 2 skipped, 0 not executed. Configuration integration tests include Owner/autonomous gating, loss limits, activity flags, finite/unlimited capacity and concurrent order attempts. |
 
 | Requirement ID | Implementation source paths | Integration path | Verification evidence | Result / limitations | Status |
 |---|---|---|---|---|---|
@@ -159,3 +163,15 @@ Next executable requirement: continue outstanding authorized work (e.g. HPCC-AF-
 Completed correction: added `core/application/registration.ts` with an HPCC-owned, implementation-neutral `DomainRegistry`. The registry validates stable domain identifiers, rejects duplicate registrations, exposes only explicitly registered domains, and does not import ASSE or Stratagem code. `createHpccRuntime` accepts `domainRegistry` while retaining `strategyDomain` as a compatibility composition path; no-domain initialization remains functional and strategy evaluation fails closed. `tests/domain-registration.test.ts` covers registration validation, registered Stratagem composition, and unregistered-domain isolation.
 
 Verification: `npm run typecheck` passed. Focused verification passed: `tests/domain-registration.test.ts` (3/3) and `tests/domain-neutrality.test.ts` (3/3). This checkpoint does not close AC-ARCH-003: `core/application/runtime.ts` still directly imports shared `core/trading/*` services, so ASSE service extraction and the broader dependency scan remain outstanding. No live broker, external service, production database, deployment, publication or version-control operation was used.
+## Operational application composition — ST-ENG-HPCC-OPERATIONAL-001
+
+`core/application/operational.ts` is the canonical lifecycle supervisor used by `uv run hpcc`. It composes the existing `HpccRuntime`, Stratagem strategy domain, ASSE runtime services, file-backed operational checkpoint store, workflow recovery coordinator, and authenticated `web/command-center.ts` server. `core/application/cli.ts` now uses `--check` only for validation and initialization; the default invocation starts the continuous supervisor and handles controlled shutdown on `SIGINT`/`SIGTERM`.
+
+Local evidence on 2026-12-28 UTC:
+
+- `npm run typecheck` passed after adding the composition root.
+- `tests/operational-application.test.ts` passed startup, heartbeat checkpointing, controlled shutdown, restart-version continuity, and running Command Center communication.
+- `tests/application-cli.test.ts` passed 2/2 and `tests/web-command-center.test.ts` passed 3/3 in the authorized child-process/loopback environment.
+- The default launcher reports missing runtime configuration, market-data, brokerage, resource registries, and owner Command Center token as explicit restrictions. It does not create synthetic events or represent local in-memory execution as live execution.
+
+This closes the missing canonical launcher/lifecycle composition path locally, including file-backed workflow persistence and restart recovery. It does not close external operational acceptance: no live market-data feed, financial-news provider, production database, verified broker, provider credentials, SOPS identity, independent validation, or live authorized execution environment is present in this workspace. Those requirements remain open and are not relabeled as verified by the launcher. Full evidence is recorded in `docs/OPERATIONAL-ACCEPTANCE-2026-12-28.md`.

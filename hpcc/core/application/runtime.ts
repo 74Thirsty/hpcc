@@ -3,7 +3,11 @@ import { ContextEngine, type ContextEngineDiagnostics, type ProgressiveCompiledC
 import { verifyManifest } from '../context/manifest.ts';
 import type { RichContextSource } from '../context/validation.ts';
 import { validateOrganizationGraph, type OrganizationGraph } from '../organization/registry.ts';
+import type { TradingConfiguration } from './trading-configuration.ts';
+import { authorizeTradingActivity, enforceOpenPositionLimit, evaluateConfiguredLossLimits, loadTradingConfiguration, tradingConfigurationVersion, type TradingConfigurationAuditEvent } from './trading-configuration.ts';
 import { parseRuntimeConfig } from './config.ts';
+import type { ApplicationConfiguration } from './config.ts';
+import { DailyDrawdownController } from './daily-drawdown.ts';
 import type { StateRecord, StateWrite } from '../persistence/state-store.ts';
 import type { AsseRuntimeServices, StrategyDomainPort } from './domain.ts';
 import type { DomainRegistry } from './registration.ts';
@@ -254,6 +258,12 @@ export interface HpccRuntimeOptions {
   accounts?: AccountRepository;
   orders?: OrderRepository;
   orderExecution?: OrderExecutionAdapter;
+  /** One immutable Owner-controlled configuration snapshot for all trading paths. Defaults to strict process.env parsing at execution time. */
+  tradingConfiguration?: TradingConfiguration;
+  /** Value-free configuration-load and authorization audit sink. */
+  tradingConfigurationAudit?: (event: TradingConfigurationAuditEvent | { version: string; decision: string; allowed: boolean; reason: string }) => void;
+  /** Trusted risk service snapshot in percent-of-account-equity units, required for configured loss ceilings. */
+  tradingLossExposure?: (input: SubmitOrderInput) => Promise<{ dailyLossPct: number; proposedTradeLossPct: number; aggregateLossPct: number }>;
   feeSchedules?: VerifiedFeeScheduleRegistry | readonly VerifiedFeeSchedule[];
   surveillance?: { contracts: readonly DetectionContract[]; maxEvents: number };
   surveillanceJournal?: SurveillanceEventJournal;
@@ -283,6 +293,9 @@ export interface HpccRuntimeOptions {
   delegations?: DelegationRegistry;
   capabilityHandlers?: Readonly<Record<string, CapabilityHandler>>;
   recovery?: { staleAfterMs?: number; maxRecover?: number };
+  /** One validated environment snapshot shared by all runtime consumers. */
+  applicationConfiguration?: ApplicationConfiguration;
+  dailyDrawdown?: DailyDrawdownController;
 }
 
 export interface RuntimeOpportunityInput extends Omit<OpportunityCandidate, 'posterior'> {
@@ -553,6 +566,25 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
   const validation = validateOrganizationGraph(options.organization);
   if (!validation.valid) throw new Error(`invalid organization graph: ${validation.errors.join('; ')}`);
   const tenantId = options.tenantId ?? options.organization.organizationId;
+  let tradingConfigurationSnapshot: ReturnType<typeof loadTradingConfiguration> | null = null;
+  const getTradingConfiguration = (): TradingConfiguration => {
+    if (!tradingConfigurationSnapshot) {
+      if (options.tradingConfiguration) {
+        const configuration = Object.freeze({ ...options.tradingConfiguration });
+        const version = tradingConfigurationVersion(configuration);
+        tradingConfigurationSnapshot = Object.freeze({ version, loadedAt: Date.now(), configuration });
+        options.tradingConfigurationAudit?.({ version, keys: Object.keys(configuration), loadedAt: tradingConfigurationSnapshot.loadedAt });
+      } else if (options.applicationConfiguration) {
+        const configuration = Object.freeze({ ...options.applicationConfiguration.trading });
+        const version = tradingConfigurationVersion(configuration);
+        tradingConfigurationSnapshot = Object.freeze({ version, loadedAt: Date.now(), configuration });
+        options.tradingConfigurationAudit?.({ version, keys: Object.keys(configuration), loadedAt: tradingConfigurationSnapshot.loadedAt });
+      } else {
+        tradingConfigurationSnapshot = loadTradingConfiguration(process.env, options.tradingConfigurationAudit);
+      }
+    }
+    return tradingConfigurationSnapshot.configuration;
+  };
   if (typeof tenantId !== 'string' || tenantId.trim() === '') throw new Error('runtime tenant id is required');
   if (!Array.isArray(options.contextSources) || typeof options.countTokens !== 'function') {
     throw new Error('runtime context sources and token counter are required');
@@ -576,9 +608,52 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
   const resourceRegistry = options.resources ?? null;
   const configuredResourceRegistries = [assetRegistry, brokerIndex, mcpRegistry, resourceRegistry]
     .filter((registry) => registry !== null).length;
-  const ownerCommandPorts = options.ownerCommandPorts
+  const assetClassFor = (assetClass: AssetDefinition['assetClass']): 'equity' | 'options' | 'crypto' | 'forex' | 'futures' | null =>
+    assetClass === 'equities' || assetClass === 'etfs' ? 'equity'
+      : assetClass === 'cryptocurrency' ? 'crypto'
+        : assetClass === 'foreign-exchange' ? 'forex'
+          : assetClass === 'options' ? 'options'
+            : assetClass === 'futures' ? 'futures' : null;
+  let tradingSubmissionTail: Promise<void> = Promise.resolve();
+  const withTradingSubmissionLock = async <T>(action: () => Promise<T>): Promise<T> => {
+    const predecessor = tradingSubmissionTail;
+    let release!: () => void;
+    tradingSubmissionTail = new Promise<void>((resolve) => { release = resolve; });
+    await predecessor;
+    try { return await action(); } finally { release(); }
+  };
+  const baseOwnerCommandPorts = options.ownerCommandPorts
     ? wrapOwnerPortsWithResources(options.ownerCommandPorts, assetRegistry, brokerIndex)
     : undefined;
+  const ownerCommandPorts: OwnerCommandPorts | undefined = baseOwnerCommandPorts ? {
+    ...baseOwnerCommandPorts,
+    async submitOrder(intent) {
+      return withTradingSubmissionLock(async () => {
+        const config = getTradingConfiguration();
+        const asset = assetRegistry?.list().find((candidate) =>
+          candidate.id === intent.instrument || Object.values(candidate.identifiers).includes(intent.instrument));
+        const assetClass = asset ? assetClassFor(asset.assetClass) : null;
+        if (!assetClass) throw new Error('Owner command instrument lacks a registered trading asset class');
+        const authorization = authorizeTradingActivity(config, {
+          operation: 'owner.command.order.submit', assetClass, autonomous: false,
+          margin: intent.margin, overnight: intent.overnight, extendedHours: intent.extendedHours,
+        });
+        options.tradingConfigurationAudit?.({ version: tradingConfigurationSnapshot?.version ?? 'unknown', decision: 'owner-command-order-submit', allowed: authorization.allowed, reason: authorization.reason });
+        if (!authorization.allowed) throw new Error(`trading configuration denied Owner order: ${authorization.reason}`);
+        if (intent.side === 'BUY') options.dailyDrawdown?.assertRiskIncreaseAllowed();
+        if (intent.side === 'BUY' && config.maxOpenPositions > 0) {
+          if (!options.orders) throw new Error('finite Owner position limit requires durable order-state visibility');
+          const account = await baseOwnerCommandPorts.getAccount({ tenantId: intent.tenantId, accountId: intent.accountId });
+          const openPositions = account?.positions.length ?? 0;
+          const pending = options.orders ? await options.orders.list(intent.tenantId, { accountId: intent.accountId, openOnly: true }) : [];
+          if (!enforceOpenPositionLimit(config, openPositions + pending.length)) {
+            throw new Error('trading configuration denied Owner order: MAX_OPEN_POSITIONS reached');
+          }
+        }
+        return baseOwnerCommandPorts.submitOrder(intent);
+      });
+    },
+  } : undefined;
   const strategyDomain = options.strategyDomain ?? options.domainRegistry?.list().find((domain) => domain.domainId === 'stratagem-trader') ?? null;
   const domainServices = options.runtimeServices ?? strategyDomain?.runtimeServices ?? null;
   const surveillanceContracts = options.surveillance?.contracts ?? strategyDomain?.surveillanceContracts ?? [];
@@ -662,7 +737,13 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
   const executionReference: OwnerCommandExecutionRef = {};
   const handlers: Record<string, StepHandler> = { ...(options.workflowHandlers ?? {}) };
   if (ownerCommandPorts) {
-    Object.assign(handlers, createOwnerCommandHandlers(ownerCommandPorts, executionReference, tenantId, sops));
+    Object.assign(handlers, createOwnerCommandHandlers(
+      ownerCommandPorts, executionReference, tenantId, sops, undefined, getTradingConfiguration,
+      (event) => options.tradingConfigurationAudit?.({
+        version: tradingConfigurationSnapshot?.version ?? 'unknown',
+        decision: event.decision, allowed: event.allowed, reason: event.reason,
+      }),
+    ));
   }
   let auditEvents = 0;
   const audit = (event: WorkflowAuditEvent | GovernanceAuditEvent): void => {
@@ -1345,12 +1426,41 @@ export function createHpccRuntime(options: HpccRuntimeOptions): HpccRuntime {
       return options.accounts.get(tenantId, accountId);
     },
     async submitTradingOrder(positionId, jurisdiction, input) {
-      const position = positions.get(positionId);
-      if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('order:submit')) {
-        throw new Error('position lacks authorized order:submit scope');
-      }
-      if (!orderLifecycle) throw new Error('trading order lifecycle is not configured');
-      return orderLifecycle.submit({ ...input, tenantId });
+      return withTradingSubmissionLock(async () => {
+        const position = positions.get(positionId);
+        if (!position || !position.jurisdiction.includes(jurisdiction) || !position.capabilities.includes('order:submit')) {
+          throw new Error('position lacks authorized order:submit scope');
+        }
+        if (!orderLifecycle) throw new Error('trading order lifecycle is not configured');
+        if (!input.reduceOnly) options.dailyDrawdown?.assertRiskIncreaseAllowed();
+        const tradingConfig = getTradingConfiguration();
+        const asset = assetRegistry?.get(input.instrument);
+        if (!asset) throw new Error('trading instrument is not registered in the asset registry');
+        const assetClass = assetClassFor(asset.assetClass);
+        if (!assetClass) throw new Error(`unsupported configured trading asset class: ${asset.assetClass}`);
+        const authorization = authorizeTradingActivity(tradingConfig, {
+          operation: 'order.submit', assetClass, autonomous: true, shortSelling: input.direction === 'SHORT',
+          margin: input.margin, overnight: input.overnight, extendedHours: input.extendedHours,
+        });
+        options.tradingConfigurationAudit?.({ version: tradingConfigurationSnapshot?.version ?? 'unknown', decision: 'autonomous-order-submit', allowed: authorization.allowed, reason: authorization.reason });
+        if (!authorization.allowed) throw new Error(`trading configuration denied order: ${authorization.reason}`);
+        if (!options.tradingLossExposure) throw new Error('configured loss limits require a trusted risk exposure provider');
+        const lossExposure = await options.tradingLossExposure({ ...input, tenantId });
+        const lossDecision = evaluateConfiguredLossLimits(tradingConfig, lossExposure);
+        options.tradingConfigurationAudit?.({ version: tradingConfigurationSnapshot?.version ?? 'unknown', decision: 'loss-limits', allowed: lossDecision.allowed, reason: lossDecision.reason });
+        if (!lossDecision.allowed) throw new Error(`trading configuration denied order: ${lossDecision.reason}`);
+        if (tradingConfig.maxOpenPositions > 0 && (!options.positionRepository || !options.orders)) {
+          throw new Error('trading configuration cannot atomically verify MAX_OPEN_POSITIONS without position and order persistence');
+        }
+        if (tradingConfig.maxOpenPositions > 0 && options.positionRepository && options.orders) {
+          const openPositions = await options.positionRepository.listOpen(tenantId, input.accountId);
+          const pendingOrders = await options.orders.list(tenantId, { accountId: input.accountId, openOnly: true });
+          if (!enforceOpenPositionLimit(tradingConfig, openPositions.length + pendingOrders.length)) {
+            throw new Error('trading configuration denied order: MAX_OPEN_POSITIONS reached');
+          }
+        }
+        return orderLifecycle.submit({ ...input, tenantId });
+      });
     },
     async getTradingOrder(positionId, jurisdiction, orderId) {
       const position = positions.get(positionId);

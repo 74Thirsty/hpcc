@@ -12,7 +12,7 @@ The architecture accounts for all Stratagem functional domains, including strate
 
 The owner ratified HPCC as the unified synthesis of SHCA and PCC. They are constituent principles, not competing implementations. The ratified foundation includes position-based organization; hierarchical inheritance; progressive retrieval; minimum-sufficient context; shared authoritative references; explicit authority boundaries; persistent continuity; observable lifecycle; and verifiable results. Historical source documents retain their original status labels; this owner directive is the superseding ratification record for HPCC and does not rewrite those documents. Remaining implementation details and externally gated actions are tracked in `docs/HPCC-OWNER-DECISIONS.md`.
 
-Owner authority is the root. Access to information is not authorization to act. Planning, assignment, approval, execution, and verification are separate lifecycle transitions. A capability must be denied unless a trusted identity, jurisdiction, governing authorization, scope, prerequisites, and audit path are validated. Applicable trading and domain SOPs remain owned by Stratagem and retain their own approval lifecycle.
+Owner authority is the root. Access to information is not authorization to act. Planning, assignment, execution, and verification are separate lifecycle transitions. For trading, Owner-configurable permissions and limits come solely from `.env` as specified in `docs/TRADING-CONFIGURATION-POLICY.md`; no policy, agent, workflow, or code default may independently add or override such settings. The independent identity, jurisdiction, authentication, broker, regulatory, order-integrity and operational safeguards remain enforceable.
 
 ## 3. Logical architecture
 

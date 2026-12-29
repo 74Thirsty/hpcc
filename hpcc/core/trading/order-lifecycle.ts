@@ -144,6 +144,11 @@ export interface SubmitOrderInput {
   referencePrice?: number;
   limitPrice?: number;
   idempotencyKey: string;
+  margin?: boolean;
+  overnight?: boolean;
+  extendedHours?: boolean;
+  /** True only for an authorized reduction/exit; it never opens risk. */
+  reduceOnly?: boolean;
   now?: number;
 }
 
