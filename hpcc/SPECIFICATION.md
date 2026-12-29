@@ -121,3 +121,7 @@ Routine engineering and local, non-production testing within the ratified scope 
 ## 8. Non-goals and restrictions
 
 This specification does not make HPCC a broker, substitute for Owner authority, or prescribe a provider-specific runtime. Trading permissions and Owner-configurable trading limits are not established here; they are defined only by the corresponding production `.env` variables and enforced by the canonical runtime as documented in `docs/TRADING-CONFIGURATION-POLICY.md`. Production deployment/cutover and GitHub Actions are distinct engineering operations and are not authorized by trading configuration. Existing Stratagem functionality remains authoritative until individually reconciled; any source retirement requires an explicit recovery path and applicable authorization.
+
+## ST-ENG-HPCC-006 integration status
+
+HPCC’s canonical integration boundary now includes HTTPS MCP transport and a brokerage adapter for read-only account synchronization, order preview, controlled-sandbox execution, cancellation, reconciliation, and fee retrieval. Existing Hermes profiles and external MCP registrations are reused by reference; credentials are never copied into HPCC. A configured endpoint is not sufficient for readiness: tool discovery, health, schema, persistence, and recovery evidence are required. The current VPS evidence record is `docs/ST-ENG-HPCC-006-INTEGRATION-TRACEABILITY.md`.

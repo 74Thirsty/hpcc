@@ -103,3 +103,7 @@ Acceptance criteria are in `docs/HPCC-ACCEPTANCE-CRITERIA.md`; owner decisions a
 ## 8. Current status and change control
 
 This baseline records owner-ratified architecture, not proof of implementation or operational readiness. The source and destination worktrees contain pre-existing changes; do not infer provenance from Git cleanliness. No source functionality is retired, no production system is changed, and no deployment/cutover is authorized. Every capability must have one evidence-backed disposition: Reimplemented, Reused, Consolidated, Superseded, or explicitly owner-approved retirement. Amend this document through traceable changes that preserve prior decisions and link acceptance evidence.
+
+### ST-ENG-HPCC-006 integration amendment
+
+Existing Hermes, MCP, brokerage, market-data, model, PostgreSQL/Supabase, Discord, and Paperclip resources remain external composition boundaries. HPCC adds `adapters/integrations/mcp-http.ts` for authenticated HTTPS JSON-RPC/SSE MCP transport and `adapters/integrations/brokerage.ts` for canonical brokerage account, portfolio, order-preview, execution, cancellation, reconciliation, and fee contracts. Credentials remain in the owning integration store. Runtime readiness is not inferred from configured URLs: each adapter requires health and schema evidence, and state-changing operations remain controlled-sandbox only until owner-approved production integration evidence exists. Detailed inventory and verification are recorded in `docs/ST-ENG-HPCC-006-INTEGRATION-TRACEABILITY.md`.

@@ -17,6 +17,12 @@ export interface OperationalConfiguration {
   marketDataProvider: string;
   modelProvider: string;
   modelId: string;
+  brokerageMcpServerId: string;
+  brokerageMcpEndpoint: string;
+  brokerageMcpAuthFile: string;
+  marketDataMcpServerId: string;
+  marketDataMcpEndpoint: string;
+  brokerageToolMapFile: string;
   maxCapitalAllocationPct: number;
   maxPositionNotional: number;
   maxPositionSizePct: number;
@@ -96,6 +102,12 @@ export function parseApplicationConfiguration(env: TradingEnvironment): Applicat
       marketDataProvider: text(env, 'HPCC_MARKET_DATA_PROVIDER', ''),
       modelProvider: text(env, 'HPCC_MODEL_PROVIDER', ''),
       modelId: text(env, 'HPCC_MODEL_ID', ''),
+      brokerageMcpServerId: text(env, 'HPCC_BROKERAGE_MCP_SERVER_ID', ''),
+      brokerageMcpEndpoint: text(env, 'HPCC_BROKERAGE_MCP_ENDPOINT', ''),
+      brokerageMcpAuthFile: text(env, 'HPCC_BROKERAGE_MCP_AUTH_FILE', ''),
+      marketDataMcpServerId: text(env, 'HPCC_MARKET_DATA_MCP_SERVER_ID', ''),
+      marketDataMcpEndpoint: text(env, 'HPCC_MARKET_DATA_MCP_ENDPOINT', ''),
+      brokerageToolMapFile: text(env, 'HPCC_BROKERAGE_TOOL_MAP_FILE', ''),
       maxCapitalAllocationPct,
       maxPositionNotional: nonNegative(env, 'MAX_POSITION_NOTIONAL', 0),
       maxPositionSizePct,

@@ -25,7 +25,7 @@ The typed loader in `core/application/config.ts` validates these settings at app
 | `MAX_POSITION_NOTIONAL`, `MAX_HOLDING_PERIOD_MINUTES` | non-negative number | Notional currency and holding-period maxima; `0` unlimited. |
 | `HPCC_STATE_FILE`, `HPCC_TICK_INTERVAL_MS`, `HPCC_SURVEILLANCE_INTERVAL_MS`, `HPCC_MARKET_DATA_INTERVAL_MS` | path / positive integer | Durable state path and runtime cadence. |
 | `HPCC_COMMAND_CENTER_HOST`, `HPCC_COMMAND_CENTER_PORT` | host / positive integer | Authenticated local command-center binding. |
-| `HPCC_BROKERAGE_PROVIDER`, `HPCC_BROKERAGE_ACCOUNT_ID`, `HPCC_MARKET_DATA_PROVIDER`, `HPCC_MODEL_PROVIDER`, `HPCC_MODEL_ID` | optional identifiers | Select configured integration providers/models; credentials remain in secret management. |
+| `HPCC_BROKERAGE_PROVIDER`, `HPCC_BROKERAGE_ACCOUNT_ID`, `HPCC_MARKET_DATA_PROVIDER`, `HPCC_MODEL_PROVIDER`, `HPCC_MODEL_ID`, MCP server/endpoint/auth-file/tool-map settings | optional identifiers/URLs/paths | Select configured integration providers/models and existing MCP registrations; credentials remain in the owning secret store. |
 
 ## Responsibility boundaries
 
