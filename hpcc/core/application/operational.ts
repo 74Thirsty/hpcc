@@ -9,6 +9,10 @@ import type { WorkflowRun, WorkflowRunRepository, WorkflowStatus } from '../exec
 import { createHpccRuntime, parseRuntimeConfig, type HpccRuntime, type RuntimeConfig } from './index.ts';
 import { parseApplicationConfiguration, type ApplicationConfiguration } from './config.ts';
 import { DailyDrawdownController, type BrokerageEquitySnapshot } from './daily-drawdown.ts';
+import { authorizeCapability } from '../governance/authorization.ts';
+import { createMcpAdapter, type McpAdapter } from '../../adapters/mcp/adapter.ts';
+import { createBrokerageMcpAdapter, type BrokerageMcpAdapter } from '../../adapters/integrations/brokerage.ts';
+import { createFileTokenProvider, createMcpHttpTransport } from '../../adapters/integrations/mcp-http.ts';
 
 export interface OperationalApplicationOptions {
   configPath?: string;
@@ -48,7 +52,8 @@ const DEFAULT_CONFIG: RuntimeConfig = {
         departmentId: 'executive',
         parentPositionId: null,
         jurisdiction: ['org:all'],
-        capabilities: ['context:read', 'context:compile', 'strategy:evaluate', 'strategy:surveillance:read', 'strategy:surveillance:manage'],
+        capabilities: ['context:read', 'context:compile', 'strategy:evaluate', 'strategy:surveillance:read', 'strategy:surveillance:manage',
+          'brokerage:account:read', 'brokerage:portfolio:read', 'brokerage:positions:read', 'brokerage:orders:read', 'brokerage:transactions:read'],
       },
     ],
   },
@@ -171,6 +176,8 @@ export class OperationalApplication {
   private stateVersion: number | null = null;
   private applicationConfiguration?: ApplicationConfiguration;
   private dailyDrawdown?: DailyDrawdownController;
+  private brokerageMcp?: BrokerageMcpAdapter;
+  private mcpAdapter?: McpAdapter;
 
   constructor(options: OperationalApplicationOptions = {}) {
     this.options = { ...options, now: options.now ?? (() => Date.now()), log: options.log ?? ((message) => process.stdout.write(`${message}\n`)) };
@@ -191,6 +198,7 @@ export class OperationalApplication {
     const config = await this.loadConfig();
     const statePath = resolve(this.options.statePath ?? this.applicationConfiguration.operational.stateFile);
     this.stateStore = await FileStateStore.open(statePath);
+    await this.connectConfiguredBrokerage(config);
     if (this.applicationConfiguration.operational.dailyDrawdownLimitPct > 0) {
       this.dailyDrawdown = new DailyDrawdownController(config.tenantId, this.applicationConfiguration.operational.dailyDrawdownLimitPct,
         this.applicationConfiguration.operational.dailyRollover, this.stateStore);
@@ -206,12 +214,14 @@ export class OperationalApplication {
       strategyDomain: STRATAGEM_STRATEGY_DOMAIN,
       applicationConfiguration: this.applicationConfiguration,
       ...(this.dailyDrawdown ? { dailyDrawdown: this.dailyDrawdown } : {}),
+      ...(this.mcpAdapter ? { adapters: { mcp: this.mcpAdapter } } : {}),
     });
     this.stateVersion = this.stateStore.version(this.runtime.health().organizationId, 'hpcc', 'operational');
     const health = this.runtime.health();
     this.addRestrictions(health.checks.marketData === 'BLOCKED' ? 'market-data dependency is unavailable; surveillance is not ingesting fabricated events' : undefined);
     this.addRestrictions(health.checks.brokerage === 'BLOCKED' ? 'brokerage dependency is unavailable; execution is fail-closed' : undefined);
     this.addRestrictions(health.checks.resources === 'BLOCKED' ? 'resource registries are unavailable or not configured' : undefined);
+    this.addRestrictions(this.brokerageMcp ? undefined : 'configured brokerage MCP synchronization is unavailable');
     this.addRestrictions(!this.options.commandCenterToken && !process.env.HPCC_COMMAND_CENTER_TOKEN ? 'Command Center disabled; HPCC_COMMAND_CENTER_TOKEN is not configured' : undefined);
     await this.persistCheckpoint('startup');
     await this.recover();
@@ -293,6 +303,35 @@ export class OperationalApplication {
       return parseRuntimeConfig(JSON.parse(await readFile(path, 'utf8')) as unknown);
     } catch (error) {
       throw new Error(`runtime configuration failed at ${path}: ${error instanceof Error ? error.message : 'invalid configuration'}`);
+    }
+  }
+
+  private async connectConfiguredBrokerage(config: RuntimeConfig): Promise<void> {
+    const settings = this.applicationConfiguration?.operational;
+    if (!settings?.brokerageMcpEndpoint || !settings.brokerageMcpServerId || !settings.brokerageMcpAuthFile) return;
+    try {
+      const transport = createMcpHttpTransport({ endpoint: settings.brokerageMcpEndpoint,
+        authorization: createFileTokenProvider(settings.brokerageMcpAuthFile, settings.brokerageMcpServerId) });
+      this.mcpAdapter = createMcpAdapter({ transport });
+      this.brokerageMcp = createBrokerageMcpAdapter({
+        mcp: this.mcpAdapter,
+        serverId: settings.brokerageMcpServerId,
+        tools: { accounts: 'get_accounts', portfolio: 'get_portfolio', positions: 'get_equity_positions', orders: 'get_equity_orders',
+          transactions: 'get_pnl_trade_history', preview: 'review_equity_order', submit: 'place_equity_order', cancel: 'cancel_equity_order' },
+        authorize: async (capability) => {
+          const decision = authorizeCapability(config.organization, { tenantId: config.tenantId, positionId: 'owner', jurisdiction: 'org:all', capability, approvalRequired: false, now: Date.now() });
+          return { decisionId: decision.decisionId, capability, allowed: decision.allowed };
+        },
+      });
+      const snapshot = await this.brokerageMcp.readSnapshot(settings.brokerageAccountId || undefined);
+      const portfolio = snapshot.portfolio && typeof snapshot.portfolio === 'object' ? snapshot.portfolio as Record<string, unknown> : {};
+      const value = Number(portfolio.total_value ?? portfolio.equity_value);
+      this.log(`HPCC brokerage synchronization complete: accounts/portfolio/positions/orders retrieved at ${new Date(snapshot.retrievedAt).toISOString()}${Number.isFinite(value) ? ' with equity snapshot' : ''}`);
+    } catch (error) {
+      this.brokerageMcp = undefined;
+      this.mcpAdapter = undefined;
+      this.addRestrictions(`brokerage MCP synchronization failed: ${error instanceof Error ? error.message : 'unavailable'}`);
+      this.log('HPCC brokerage synchronization failed; execution remains fail-closed');
     }
   }
 
