@@ -108,6 +108,11 @@ Update this ledger at every phase boundary and material implementation checkpoin
 
 - Added factual GitHub repository, license, and last-commit badges directly beneath the README title. Existing README status/image positioning was preserved.
 
+## Checkpoint 5 — final reconciliation and scope boundary
+
+- Delivered revision: `519d71c3599f24d4955247bc28887c79d4eb24d9`; fresh clone and local rerun both report 600 discovered / 598 passed / 0 failed / 2 skipped / 0 not executed.
+- Paperclip was not inspected or modified under this directive. HPCC has no evidence that 85 Paperclip agents exist, are mapped one-to-one, or are fully HPCC-compliant; that integration remains BLOCKED/OUT OF SCOPE pending separate authorization and evidence.
+
 ### Current acceptance disposition
 
 Local implementation and controlled validation are complete for the reconciled revision. HPCC-001 through HPCC-010 and HPCC-012 have local/controlled evidence as described above and in the acceptance documents. HPCC-011 is delivery-ready and origin currently contains the reconciled SHA, but no new implementation commit was required before this checkpoint. Independent reviewer signoff, live broker/account and market-data connectivity, production database verification, SOPS identity, production deployment, and live operational evidence remain outside this directive's authorized scope and are not labeled PASS.
