@@ -7,5 +7,6 @@ cd "$repo_dir"
 
 "$script_dir/build.sh"
 npm test
+npm run test:pilot
 npm run test:python
 git diff --check

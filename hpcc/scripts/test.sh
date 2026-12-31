@@ -6,4 +6,5 @@ repo_dir=$(cd -- "$script_dir/.." && pwd)
 cd "$repo_dir"
 
 npm test
+npm run test:pilot
 npm run test:python
