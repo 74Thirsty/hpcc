@@ -88,6 +88,17 @@ Obtain the separately authorized independent/live environment evidence for the e
 
 Update this ledger at every phase boundary and material implementation checkpoint. Never mark a requirement `PASS` without reproducible evidence from the verified revision.
 
+## Checkpoint 6 — Canonical 85-position organization implementation
+
+- Directive: `HPCC-EXD-20261231-006-A008`.
+- Delivered revision: `3f46e957456d7f199653694f537fa25040b2f4ee`; `origin/main` resolves to the same SHA; the sole branch is `main`.
+- Canonical registry files are populated and runtime-consumed: `organizations/stratagem/registry/positions.yaml`, `ORGANIZATION.yaml`, `MANIFEST.yaml`, and department manifests.
+- Structural evidence: 85 positions, 85 unique stable IDs, exact department totals (3/3/22/7/26/7/5/6/6), owner excluded, one CEO root, no dangling parents, and no hierarchy cycles.
+- Runtime evidence: default operational startup loads the canonical registry through `core/organization/canonical.ts`; the prior one-position fallback is no longer used when no external config file is supplied.
+- Dedicated organization tests: 8/8 passed. Full HPCC suite after integration: 602 discovered, 600 passed, 0 failed, 2 skipped, 0 not executed. Typecheck and diff check passed.
+- External-binding boundary: Paperclip agent UUIDs, Hermes profile IDs, gateway session IDs, and controlled live task results remain external bindings. They are explicitly represented as `UNRESOLVED` in the canonical registry and were not invented. Paperclip API access returned `401 Unauthorized`; direct Paperclip database access remains prohibited by scope.
+- Acceptance interpretation: canonical HPCC organization is locally integrated; Paperclip/Hermes end-to-end agent binding remains BLOCKED until authorized authenticated API access or an Owner-provided export is available.
+
 ## Checkpoint 2 — Final reconciliation under HPCC-EXD-20261231-004
 
 - Machine identity: `root@srv2284206`; repository: `/root/home/Apps/hpcc`; branch: `main`.
