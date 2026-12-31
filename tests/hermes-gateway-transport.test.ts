@@ -7,7 +7,7 @@ const requestUrl = (url: RequestInfo | URL): string => typeof url === 'string' ?
 test('Hermes gateway transport creates, polls, and returns a completed run', async () => {
   const requests: string[] = [];
   let poll = 0;
-  const transport = createHermesGatewayTransport({ baseUrl: 'http://127.0.0.1:8642/api', apiKey: 'test', pollIntervalMs: 1, fetchImpl: async (url, init) => {
+  const transport = createHermesGatewayTransport({ baseUrl: 'http://127.0.0.1:9121/api', apiKey: 'test', pollIntervalMs: 1, fetchImpl: async (url, init) => {
     const target = requestUrl(url);
     requests.push(`${init?.method ?? 'GET'} ${target}`);
     if (target.endsWith('/v1/runs')) return new Response(JSON.stringify({ run_id: 'run-1' }), { status: 201 });
@@ -16,13 +16,13 @@ test('Hermes gateway transport creates, polls, and returns a completed run', asy
   } });
   const result = await transport.runTurn({ authorizationDecisionId: 'd', assignmentId: 'a', positionId: 'ceo', jurisdiction: 'org:all', contextManifestId: 'm', contextDigest: 'h', messages: [{ role: 'user', content: 'hello' }], authorizedCapabilities: [] });
   assert.deepEqual(result, { turnId: 'run-1', status: 'COMPLETED', output: 'done', usage: { inputTokens: 3, outputTokens: 2 } });
-  assert.deepEqual(requests, ['POST http://127.0.0.1:8642/api/v1/runs', 'GET http://127.0.0.1:8642/api/v1/runs/run-1', 'GET http://127.0.0.1:8642/api/v1/runs/run-1']);
+  assert.deepEqual(requests, ['POST http://127.0.0.1:9121/api/v1/runs', 'GET http://127.0.0.1:9121/api/v1/runs/run-1', 'GET http://127.0.0.1:9121/api/v1/runs/run-1']);
 });
 
 test('Hermes gateway transport stops a run after a post-create transport failure', async () => {
   const requests: string[] = [];
   let polls = 0;
-  const transport = createHermesGatewayTransport({ baseUrl: 'http://127.0.0.1:8642', apiKey: 'test', pollIntervalMs: 1, fetchImpl: async (url, init) => {
+  const transport = createHermesGatewayTransport({ baseUrl: 'http://127.0.0.1:9121', apiKey: 'test', pollIntervalMs: 1, fetchImpl: async (url, init) => {
     const target = requestUrl(url);
     requests.push(`${init?.method ?? 'GET'} ${target}`);
     if (target.endsWith('/v1/runs')) return new Response(JSON.stringify({ run_id: 'run-timeout' }), { status: 201 });
@@ -31,12 +31,12 @@ test('Hermes gateway transport stops a run after a post-create transport failure
     throw new Error('unexpected request');
   } });
   await assert.rejects(() => transport.runTurn({ authorizationDecisionId: 'd', assignmentId: 'a', positionId: 'ceo', jurisdiction: 'org:all', contextManifestId: 'm', contextDigest: 'h', messages: [{ role: 'user', content: 'hello' }], authorizedCapabilities: [] }), /unexpected request/i);
-  assert.ok(requests.some((request) => request.startsWith('POST http://127.0.0.1:8642/v1/runs/run-timeout/stop')));
+  assert.ok(requests.some((request) => request.startsWith('POST http://127.0.0.1:9121/v1/runs/run-timeout/stop')));
 });
 
 test('Hermes gateway transport allows concurrent assignments with distinct idempotency keys', async () => {
   const keys: string[] = [];
-  const transport = createHermesGatewayTransport({ baseUrl: 'http://127.0.0.1:8642', apiKey: 'test', pollIntervalMs: 1, fetchImpl: async (url, init) => {
+  const transport = createHermesGatewayTransport({ baseUrl: 'http://127.0.0.1:9121', apiKey: 'test', pollIntervalMs: 1, fetchImpl: async (url, init) => {
     const target = requestUrl(url);
     if (target.endsWith('/v1/runs')) {
       keys.push(new Headers(init?.headers).get('Idempotency-Key') ?? '');
@@ -53,13 +53,13 @@ test('Hermes gateway transport allows concurrent assignments with distinct idemp
 
 test('Hermes gateway health uses /health when /api/health is unavailable', async () => {
   const paths: string[] = [];
-  const transport = createHermesGatewayTransport({ baseUrl: 'http://127.0.0.1:8642', apiKey: 'test', fetchImpl: async (url) => {
+  const transport = createHermesGatewayTransport({ baseUrl: 'http://127.0.0.1:9121', apiKey: 'test', fetchImpl: async (url) => {
     const target = requestUrl(url);
     paths.push(target);
     return target.endsWith('/health') && !target.endsWith('/api/health') ? new Response(JSON.stringify({ status: 'ok', version: '1.0' }), { status: 200 }) : new Response('', { status: 404 });
   } });
   assert.deepEqual(await transport.health!(), { ok: true, detail: 'Hermes gateway healthy at /health (1.0)' });
-  assert.deepEqual(paths, ['http://127.0.0.1:8642/api/health', 'http://127.0.0.1:8642/health']);
+  assert.deepEqual(paths, ['http://127.0.0.1:9121/api/health', 'http://127.0.0.1:9121/health']);
 });
 
 test('Hermes gateway transport preserves the /api base and maps the dashboard root', async () => {
