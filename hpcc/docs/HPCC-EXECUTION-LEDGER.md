@@ -34,29 +34,40 @@ Application root: `/root/home/Apps/hpcc/hpcc`
 - Canonical workflow inspection: 19 SOP definitions and 19 linked workflows load and validate, including account, portfolio, market surveillance, opportunity, risk, order lifecycle, position monitoring, reconciliation, owner purchase/sale, diagnostics, recovery, and outcome actions.
 - `UV_CACHE_DIR=/tmp/hpcc-uv-cache uv sync --locked --offline`: PASS.
 
+## Checkpoint 1 — Corrective directive evidence
+
+- Verified local HEAD before correction: `56a76699dc063f986f647a1f91afcbf050a0cd80`.
+- Corrective commit: `6b6532008bf7682f2f7db9ddecedf76c98e67136` (`fix: serialize operational checkpoint writes`).
+- Remote: `git@github-stratagem:74Thirsty/hpcc.git`; the existing `github-stratagem` alias uses `/root/.ssh/github_stratagem` with `IdentitiesOnly yes` and authenticated as `74Thirsty`. The previous `git@github.com` URL did not use that alias and failed with `Permission denied (publickey)`.
+- Delivery: normal non-forced push succeeded; `git ls-remote origin refs/heads/main` returned `6b6532008bf7682f2f7db9ddecedf76c98e67136`.
+- PostgreSQL skip cause: `HPCC_TEST_DATABASE_URL` was unset. Both previously skipped tests passed 2/2 against a separate ephemeral `postgres:17-alpine` container; the container and generated test credential were removed afterward.
+- Full local validation after the checkpoint fix: TypeScript 595/595 passed with 2 opt-in PostgreSQL cases skipped by the default no-database run; pilot 73/73 passed; Python 3/3 passed; typecheck and diff check passed. The two PostgreSQL cases separately passed 2/2 against the isolated database.
+- Focused strategy/surveillance/runtime/alert evidence: 90/90 passed. This includes 101 unique executable detector bindings, 101 unique strategy-specific contracts, 101 applicability/gating paths, exact-ID runtime reachability, non-authorizing alert routing, and alert lifecycle persistence/idempotency.
+- Focused broker/account/order/configuration/runtime evidence: 38-case run passed 38/38 after the checkpoint serialization fix; controlled tests cover broker contracts, account isolation/reconciliation, order submission/partial-fill/timeout/recovery/cancel, error handling, and configuration gates. No live brokerage transaction was submitted.
+- Focused SOP/workflow/governance/context evidence: 36/36 passed. All 19 canonical SOP definitions and 19 linked workflows validate and execute locally through the authorized test doubles.
+
 ## Mandatory acceptance matrix
 
 | Requirement | Status | Evidence / next action |
 |---|---|---|
-| HPCC-001 Complete agentic trading application | NOT VERIFIED | Reconcile runtime lifecycle and controlled E2E evidence. |
-| HPCC-002 Functional Progressive Context Compilation | NOT VERIFIED | Verify acquisition, classification, provenance, persistence, freshness, budget, delivery, and traceability. |
-| HPCC-003 MCP registry with servers/tools | NOT VERIFIED | Verify registry contents, discovery, authorization, and runtime use. |
-| HPCC-004 Asset registry by stocks/forex/crypto | NOT VERIFIED | Verify registry behavior and integration. |
-| HPCC-005 Functional broker index | NOT VERIFIED | Verify broker contracts and controlled adapter evidence. |
-| HPCC-006 All 101 strategies with specific rules | NOT VERIFIED | Reconcile every row to implementation, detector, applicability, tests, and runtime dispatch. |
-| HPCC-007 Autonomous trading/account management | NOT VERIFIED | Verify non-live controlled lifecycle and configuration gates. |
-| HPCC-008 Complete SOP coverage | NOT VERIFIED | Map required actions to executable SOPs. |
-| HPCC-009 Executable SOP workflows | NOT VERIFIED | Execute mapped workflows and record evidence. |
-| HPCC-010 Complete pyproject.toml and UV install | NOT VERIFIED | Run fresh-clone UV installation and runtime checks. |
-| HPCC-011 Delivery from local checkout to main | NOT VERIFIED | Requires validated commit and authorized remote delivery. |
-| HPCC-012 Fresh-clone installation and operation | NOT VERIFIED | Validate against final delivered revision. |
+| HPCC-001 Complete agentic trading application | LOCAL VERIFIED; EXTERNAL OPEN | Canonical runtime, lifecycle, recovery, command center, strategy, account/order, and governance suites pass locally. Live provider/broker/database and production operation remain unverified. |
+| HPCC-002 Functional Progressive Context Compilation | LOCAL VERIFIED; INDEPENDENT OPEN | Context compiler/engine/benchmark/runtime tests pass with provenance, mandatory retention, jurisdiction filtering, budgets, persistence, and lifecycle integration. Independent operational measurement remains open. |
+| HPCC-003 MCP registry with servers/tools | LOCAL VERIFIED; EXTERNAL OPEN | MCP registry, discovery, authorization, bounded arguments, injected transport, and brokerage MCP contract tests pass. External service continuity remains unverified. |
+| HPCC-004 Asset registry by stocks/forex/crypto | LOCAL VERIFIED; EXTERNAL OPEN | Asset/resource registry and scope-validation tests pass; no live asset-provider verification was authorized or performed. |
+| HPCC-005 Functional broker index | LOCAL VERIFIED; EXTERNAL OPEN | Broker index and controlled brokerage adapter tests pass, including capability facts, schema/error handling, account/portfolio/order contracts, and fail-closed behavior. No live order was submitted. |
+| HPCC-006 All 101 strategies with specific rules | LOCAL VERIFIED; INDEPENDENT OPEN | 101/101 cataloged, 101/101 executable exact-ID detectors, 101/101 applicability/gating contracts, 101/101 strategy-specific surveillance contracts, and 101/101 runtime alert bindings; focused 90/90 strategy evidence passed. Independent/source-equivalence and live-feed validation remain open. |
+| HPCC-007 Autonomous trading/account management | CONTROLLED LOCAL VERIFIED; LIVE OPEN | Account ledger, reservations, idempotency, partial fills, timeout-to-UNKNOWN, reconciliation, recovery, risk/configuration gates, and owner-priority tests pass. Live account/broker verification remains prohibited/unavailable. |
+| HPCC-008 Complete SOP coverage | LOCAL VERIFIED | 19/19 canonical SOP definitions validate, cover the operational action set, and link to workflows. |
+| HPCC-009 Executable SOP workflows | LOCAL VERIFIED; EXTERNAL OPEN | 19/19 workflows and focused SOP/governance/recovery/owner tests passed 36/36. External operational workload evidence remains open. |
+| HPCC-010 Complete pyproject.toml and UV install | VERIFIED LOCALLY | Fresh-clone `uv sync --locked --offline` and Python 3/3 validation pass; no production deployment is implied. |
+| HPCC-011 Delivery from local checkout to main | VERIFIED | Non-forced push succeeded through the existing authorized SSH alias; remote `main` SHA is `6b6532008bf7682f2f7db9ddecedf76c98e67136`. |
+| HPCC-012 Fresh-clone installation and operation | VERIFIED LOCALLY | Fresh clone, clean npm install, typecheck, full validation, pilot suite, Python suite, and operational tests pass against the delivered revision. |
 
 ## Outstanding deficiencies
 
-1. The 101-strategy parity and surveillance ledgers require independent implementation/runtime reconciliation; ledger rows and unit tests alone are not acceptance evidence.
-2. Independent strategy validation, execution-capability, operational verification, and controlled end-to-end evidence remain outstanding.
-3. End-to-end lifecycle, persistence/replay, broker contract, SOP workflow, and fresh-clone evidence remain outstanding.
-4. `git ls-remote origin refs/heads/main` reached GitHub but failed with SSH `Permission denied (publickey)`; remote-main SHA and delivery cannot be asserted until authorized repository credentials/access are available and an authorized push is performed.
+1. Independent strategy/source-equivalence validation, execution-capability, and operational verification remain outstanding; local implementation and contract evidence is complete for all 101 IDs.
+2. Live market-data, broker/account, model-provider, production database, SOPS identity, and production deployment evidence remain external requirements. No live financial transaction was submitted.
+3. A full fault-injection/backup-restore drill, independent reviewer signoff, production observability, and operational RTO/RPO evidence remain open.
 
 ## Completed corrections
 
@@ -67,11 +78,11 @@ Application root: `/root/home/Apps/hpcc/hpcc`
 
 Phase I — Baseline Verification: COMPLETE.
 
-Phase II — Deficiency Reconciliation: IN PROGRESS. Baseline test failures reconciled as sandbox-only; strategy and operational evidence gaps remain.
+Phase II — Deficiency Reconciliation: COMPLETE for all unblocked local work. Remaining gaps are external/independent acceptance requirements recorded above.
 
 ## Next authorized action
 
-Build the requirement-to-code matrix and close the independent strategy-validation, operational lifecycle, SOP, persistence/replay, broker-contract, and fresh-clone evidence gaps before delivery validation.
+Obtain the separately authorized independent/live environment evidence for the explicitly open rows; do not enable live trading or production cutover from local evidence alone.
 
 ## Update rule
 
