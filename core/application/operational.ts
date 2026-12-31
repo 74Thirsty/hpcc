@@ -13,6 +13,8 @@ import { authorizeCapability } from '../governance/authorization.ts';
 import { createMcpAdapter, type McpAdapter } from '../../adapters/mcp/adapter.ts';
 import { createBrokerageMcpAdapter, DEFAULT_BROKERAGE_TOOL_MAP, parseBrokerageToolMap, type BrokerageMcpAdapter } from '../../adapters/integrations/brokerage.ts';
 import { createFileTokenProvider, createMcpHttpTransport } from '../../adapters/integrations/mcp-http.ts';
+import { createHermesAdapter, type HermesAdapter } from '../../adapters/hermes/adapter.ts';
+import { createHermesGatewayTransport } from '../../adapters/hermes/gateway-transport.ts';
 import { loadCanonicalOrganization } from '../organization/canonical.ts';
 
 export interface OperationalApplicationOptions {
@@ -181,6 +183,7 @@ export class OperationalApplication {
   private dailyDrawdown?: DailyDrawdownController;
   private brokerageMcp?: BrokerageMcpAdapter;
   private mcpAdapter?: McpAdapter;
+  private hermesAdapter?: HermesAdapter;
 
   constructor(options: OperationalApplicationOptions = {}) {
     this.options = { ...options, now: options.now ?? (() => Date.now()), log: options.log ?? ((message) => process.stdout.write(`${message}\n`)) };
@@ -202,12 +205,17 @@ export class OperationalApplication {
     const statePath = resolve(this.options.statePath ?? this.applicationConfiguration.operational.stateFile);
     this.stateStore = await FileStateStore.open(statePath);
     await this.connectConfiguredBrokerage(config);
+    await this.connectConfiguredHermes();
     if (this.applicationConfiguration.operational.dailyDrawdownLimitPct > 0) {
       this.dailyDrawdown = new DailyDrawdownController(config.tenantId, this.applicationConfiguration.operational.dailyDrawdownLimitPct,
         this.applicationConfiguration.operational.dailyRollover, this.stateStore);
       await this.dailyDrawdown.recover();
       if (!this.options.brokerageEquity) this.addRestrictions('brokerage equity snapshot is unavailable; daily drawdown enforcement cannot be refreshed');
     }
+    const adapters = {
+      ...(this.mcpAdapter ? { mcp: this.mcpAdapter } : {}),
+      ...(this.hermesAdapter ? { hermes: this.hermesAdapter } : {}),
+    };
     this.runtime = createHpccRuntime({
       ...config,
       countTokens: (text) => Math.ceil(text.length / 4),
@@ -217,7 +225,7 @@ export class OperationalApplication {
       strategyDomain: STRATAGEM_STRATEGY_DOMAIN,
       applicationConfiguration: this.applicationConfiguration,
       ...(this.dailyDrawdown ? { dailyDrawdown: this.dailyDrawdown } : {}),
-      ...(this.mcpAdapter ? { adapters: { mcp: this.mcpAdapter } } : {}),
+      ...(Object.keys(adapters).length > 0 ? { adapters } : {}),
     });
     this.stateVersion = this.stateStore.version(this.runtime.health().organizationId, 'hpcc', 'operational');
     const health = this.runtime.health();
@@ -337,6 +345,31 @@ export class OperationalApplication {
       this.mcpAdapter = undefined;
       this.addRestrictions(`brokerage MCP synchronization failed: ${error instanceof Error ? error.message : 'unavailable'}`);
       this.log('HPCC brokerage synchronization failed; execution remains fail-closed');
+    }
+  }
+
+  private async connectConfiguredHermes(): Promise<void> {
+    const settings = this.applicationConfiguration?.operational;
+    if (!settings?.hermesGatewayEndpoint && !settings?.hermesGatewayAuthFile) return;
+    if (!settings.hermesGatewayEndpoint || !settings.hermesGatewayAuthFile) {
+      this.addRestrictions('Hermes gateway is partially configured; endpoint and protected auth file are both required');
+      return;
+    }
+    try {
+      const token = await createFileTokenProvider(settings.hermesGatewayAuthFile, settings.hermesGatewayServerId)();
+      if (!token) throw new Error('Hermes gateway auth token is unavailable from the configured protected file');
+      const transport = createHermesGatewayTransport({ baseUrl: settings.hermesGatewayEndpoint, apiKey: token });
+      const health = await transport.health?.();
+      if (!health?.ok) throw new Error(health?.detail ?? 'Hermes gateway health check failed');
+      this.hermesAdapter = createHermesAdapter({
+        transport,
+        verifyAuthorization: (authorization) => authorization.capability === 'agent:run' && authorization.allowed,
+      });
+      this.log(`HPCC Hermes gateway connected: ${health.detail ?? 'healthy'}`);
+    } catch (error) {
+      this.hermesAdapter = undefined;
+      this.addRestrictions(`Hermes gateway unavailable: ${error instanceof Error ? error.message : 'unavailable'}`);
+      this.log('HPCC Hermes gateway initialization failed; agent execution remains fail-closed');
     }
   }
 
