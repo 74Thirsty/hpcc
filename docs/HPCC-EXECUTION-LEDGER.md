@@ -100,6 +100,13 @@ Update this ledger at every phase boundary and material implementation checkpoin
 - Pilot suite: 73/73 passed. Python suite: 3/3 passed. TypeScript typecheck and `git diff --check`: passed.
 - Fresh clone of origin/main at this SHA: npm installation, network-enabled `uv sync --locked`, typecheck, full TypeScript suite, pilot suite, and Python suite passed. The temporary clone was removed.
 - Added `.env.example` as a complete non-secret configuration template. The owner-local `.env` now contains the same validated, trading-disabled defaults; broker, market-data, model, and MCP credential fields remain blank because no credentials were available. The local `.env` is not included in repository delivery.
+- Environment inventory review: `.env.example` and the local `.env` contain 42 documented keys. Functional configuration is parsed by `core/application/config.ts` and `core/application/trading-configuration.ts`; `HPCC_ENV_FILE`, `HPCC_CONFIG_FILE`, and `HPCC_COMMAND_CENTER_TOKEN` are runtime selectors/authentication inputs; `HPCC_TEST_DATABASE_URL` is test-only. Broker/MCP credentials are expected through the protected auth-file/secret-store boundary and are not present. No supported runtime `HPCC_DATABASE_URL` variable exists; PostgreSQL is supplied by the injected repository client.
+- Controlled end-to-end validation: 146/146 passed across runtime initialization, configuration, progressive context compilation, exact-ID strategy dispatch, surveillance contracts, alert persistence/lifecycle, broker/MCP adapters, account/order lifecycle, replay/walk-forward evaluation, SOP/workflow links, Command Center authorization, recovery, and shutdown.
+- HPCC-EXD-20261231-005 correction: `HPCC_BROKERAGE_TOOL_MAP_FILE` is now loaded, strictly validated, and passed to the brokerage MCP adapter; invalid maps fail closed. Environment inventory regression coverage is 2/2, and production activation prerequisites are documented in `docs/PRODUCTION-ACTIVATION-REQUIREMENTS.md`.
+
+## Checkpoint 4 — presentation and final delivery preparation
+
+- Added factual GitHub repository, license, and last-commit badges directly beneath the README title. Existing README status/image positioning was preserved.
 
 ### Current acceptance disposition
 

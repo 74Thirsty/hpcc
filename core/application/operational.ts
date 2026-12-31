@@ -11,7 +11,7 @@ import { parseApplicationConfiguration, type ApplicationConfiguration } from './
 import { DailyDrawdownController, type BrokerageEquitySnapshot } from './daily-drawdown.ts';
 import { authorizeCapability } from '../governance/authorization.ts';
 import { createMcpAdapter, type McpAdapter } from '../../adapters/mcp/adapter.ts';
-import { createBrokerageMcpAdapter, type BrokerageMcpAdapter } from '../../adapters/integrations/brokerage.ts';
+import { createBrokerageMcpAdapter, DEFAULT_BROKERAGE_TOOL_MAP, parseBrokerageToolMap, type BrokerageMcpAdapter } from '../../adapters/integrations/brokerage.ts';
 import { createFileTokenProvider, createMcpHttpTransport } from '../../adapters/integrations/mcp-http.ts';
 
 export interface OperationalApplicationOptions {
@@ -315,11 +315,13 @@ export class OperationalApplication {
       const transport = createMcpHttpTransport({ endpoint: settings.brokerageMcpEndpoint,
         authorization: createFileTokenProvider(settings.brokerageMcpAuthFile, settings.brokerageMcpServerId) });
       this.mcpAdapter = createMcpAdapter({ transport });
+      const toolMap = settings.brokerageToolMapFile
+        ? parseBrokerageToolMap(JSON.parse(await readFile(resolve(settings.brokerageToolMapFile), 'utf8')) as unknown)
+        : DEFAULT_BROKERAGE_TOOL_MAP;
       this.brokerageMcp = createBrokerageMcpAdapter({
         mcp: this.mcpAdapter,
         serverId: settings.brokerageMcpServerId,
-        tools: { accounts: 'get_accounts', portfolio: 'get_portfolio', positions: 'get_equity_positions', orders: 'get_equity_orders',
-          transactions: 'get_pnl_trade_history', preview: 'review_equity_order', submit: 'place_equity_order', cancel: 'cancel_equity_order' },
+        tools: toolMap,
         authorize: async (capability) => {
           const decision = authorizeCapability(config.organization, { tenantId: config.tenantId, positionId: 'owner', jurisdiction: 'org:all', capability, approvalRequired: false, now: Date.now() });
           return { decisionId: decision.decisionId, capability, allowed: decision.allowed };

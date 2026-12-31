@@ -14,6 +14,28 @@ export interface BrokerageToolMap {
   fees?: string;
 }
 
+const REQUIRED_TOOL_KEYS = ['accounts', 'portfolio', 'positions', 'orders', 'transactions', 'preview', 'submit', 'cancel'] as const;
+const nonEmpty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+
+export const DEFAULT_BROKERAGE_TOOL_MAP: BrokerageToolMap = Object.freeze({
+  accounts: 'get_accounts', portfolio: 'get_portfolio', positions: 'get_equity_positions', orders: 'get_equity_orders',
+  transactions: 'get_pnl_trade_history', preview: 'review_equity_order', submit: 'place_equity_order', cancel: 'cancel_equity_order',
+});
+
+export function parseBrokerageToolMap(value: unknown): BrokerageToolMap {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('brokerage tool map must be an object');
+  const input = value as Record<string, unknown>;
+  for (const key of REQUIRED_TOOL_KEYS) if (!nonEmpty(input[key])) throw new Error(`brokerage tool map requires ${key}`);
+  for (const key of ['replace', 'fees']) if (input[key] !== undefined && !nonEmpty(input[key])) throw new Error(`brokerage tool map ${key} must be non-empty`);
+  return {
+    accounts: input.accounts as string, portfolio: input.portfolio as string, positions: input.positions as string,
+    orders: input.orders as string, transactions: input.transactions as string, preview: input.preview as string,
+    submit: input.submit as string, cancel: input.cancel as string,
+    ...(input.replace === undefined ? {} : { replace: input.replace as string }),
+    ...(input.fees === undefined ? {} : { fees: input.fees as string }),
+  };
+}
+
 export interface BrokerageReadSnapshot {
   accounts: unknown;
   portfolio: unknown;

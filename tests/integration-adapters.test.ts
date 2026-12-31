@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMcpHttpTransport } from '../adapters/integrations/mcp-http.ts';
-import { createBrokerageMcpAdapter } from '../adapters/integrations/brokerage.ts';
+import { createBrokerageMcpAdapter, DEFAULT_BROKERAGE_TOOL_MAP, parseBrokerageToolMap } from '../adapters/integrations/brokerage.ts';
 import { createMcpAdapter, type McpCallRequest } from '../adapters/mcp/adapter.ts';
 
 test('HTTPS MCP transport handles JSON-RPC tool discovery and calls without exposing authorization', async () => {
@@ -30,4 +30,11 @@ test('brokerage MCP adapter routes read and controlled execution operations thro
   const order = { tenantId: 't', orderId: 'o', accountId: 'acct', assignmentId: 'a', strategyId: 's', instrument: 'AAPL', direction: 'LONG', orderType: 'LIMIT', quantity: 1, referencePrice: 100, status: 'CREATED', idempotencyKey: 'i', requestDigest: 'd', reservedAmount: 100, filledQuantity: 0, averageFillPrice: null, totalFees: 0, fills: [], transitions: [], createdAt: 1, updatedAt: 1, version: 1, simulated: true, liveExecution: false, executionAuthorized: false } as never;
   assert.equal((await adapter.submit(order)).status, 'ACCEPTED');
   assert.deepEqual(calls, ['get_accounts', 'get_portfolio', 'get_positions', 'get_orders', 'get_transactions', 'submit_order']);
+});
+
+test('brokerage tool maps are strict and preserve configured external tool names', () => {
+  assert.deepEqual(parseBrokerageToolMap(DEFAULT_BROKERAGE_TOOL_MAP), DEFAULT_BROKERAGE_TOOL_MAP);
+  assert.equal(parseBrokerageToolMap({ ...DEFAULT_BROKERAGE_TOOL_MAP, submit: 'sandbox_submit' }).submit, 'sandbox_submit');
+  assert.throws(() => parseBrokerageToolMap({ ...DEFAULT_BROKERAGE_TOOL_MAP, cancel: '' }), /cancel/);
+  assert.throws(() => parseBrokerageToolMap({ ...DEFAULT_BROKERAGE_TOOL_MAP, accounts: undefined }), /accounts/);
 });

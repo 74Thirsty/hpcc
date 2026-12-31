@@ -1,5 +1,9 @@
 # HPCC
 
+[![Repository](https://img.shields.io/badge/GitHub-74Thirsty%2Fhpcc-181717?logo=github)](https://github.com/74Thirsty/hpcc)
+[![License](https://img.shields.io/github/license/74Thirsty/hpcc)](https://github.com/74Thirsty/hpcc/blob/main/LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/74Thirsty/hpcc)](https://github.com/74Thirsty/hpcc/commits/main)
+
 HPCC (Hierarchical Progressive Context Compilation) is the canonical Stratagem application runtime. The Python package provides the required UV installation and startup interface; it launches the TypeScript runtime without shell interpolation.
 
 ## Status
