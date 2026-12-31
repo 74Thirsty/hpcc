@@ -174,6 +174,7 @@ export class OperationalApplication {
   private stateStore?: FileStateStore;
   private timer?: NodeJS.Timeout;
   private stopping?: Promise<void>;
+  private checkpointWrite: Promise<void> = Promise.resolve();
   private stateVersion: number | null = null;
   private applicationConfiguration?: ApplicationConfiguration;
   private dailyDrawdown?: DailyDrawdownController;
@@ -354,12 +355,16 @@ export class OperationalApplication {
   }
 
   private async persistCheckpoint(reason: string): Promise<void> {
-    if (!this.stateStore || !this.runtime) return;
-    const key = 'operational';
-    const existing = await this.stateStore.save({ tenantId: this.runtime.health().organizationId, namespace: 'hpcc', id: key, payload: {
-      status: this.getStatus(), lastShutdown: reason === 'authorized shutdown' ? { at: this.options.now(), reason } : undefined, lastHealth: this.runtime.health(),
-    } satisfies PersistedOperationalState }, this.stateVersion);
-    this.stateVersion = existing.version;
+    const write = this.checkpointWrite.then(async () => {
+      if (!this.stateStore || !this.runtime) return;
+      const key = 'operational';
+      const existing = await this.stateStore.save({ tenantId: this.runtime.health().organizationId, namespace: 'hpcc', id: key, payload: {
+        status: this.getStatus(), lastShutdown: reason === 'authorized shutdown' ? { at: this.options.now(), reason } : undefined, lastHealth: this.runtime.health(),
+      } satisfies PersistedOperationalState }, this.stateVersion);
+      this.stateVersion = existing.version;
+    });
+    this.checkpointWrite = write.catch(() => undefined);
+    await write;
   }
 
   private addRestrictions(value: string | undefined): void { if (value && !this.status.restrictions.includes(value)) this.status.restrictions.push(value); }
