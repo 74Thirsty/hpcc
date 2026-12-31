@@ -1,7 +1,7 @@
 # HPCC Final Acceptance Report
 
 Directive: `HPCC-EXD-20261231-006-A009`
-Delivered revision: `760aaab22dd462524c9d2838a27721a6d671fd57`
+Delivered revision: `ed26af4` (full SHA verified on `origin/main`)
 Repository: `74Thirsty/hpcc`
 Branch: `main` only
 Remote verification: `origin/main` resolves to the delivered revision.
