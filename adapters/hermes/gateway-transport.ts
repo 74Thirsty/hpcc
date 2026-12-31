@@ -5,7 +5,6 @@ export interface HermesGatewayTransportOptions {
   profileBaseUrlTemplate?: string;
   apiKey: string;
   sessionKey?: string;
-  timeoutMs?: number;
   pollIntervalMs?: number;
   fetchImpl?: typeof fetch;
 }
@@ -60,9 +59,8 @@ export function createHermesGatewayTransport(options: HermesGatewayTransportOpti
   const baseUrl = normalizedBaseUrl(options.baseUrl);
   const profileTemplate = options.profileBaseUrlTemplate?.trim();
   const fetchImpl = options.fetchImpl ?? fetch;
-  const timeoutMs = options.timeoutMs ?? 600_000;
   const pollIntervalMs = options.pollIntervalMs ?? 500;
-  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || !Number.isSafeInteger(pollIntervalMs) || pollIntervalMs < 1) throw new Error('invalid Hermes gateway timing');
+  if (!Number.isSafeInteger(pollIntervalMs) || pollIntervalMs < 1) throw new Error('invalid Hermes gateway poll interval');
   const headers = { Authorization: `Bearer ${options.apiKey}`, Accept: 'application/json', 'Content-Type': 'application/json' };
 
   const request = async (requestBaseUrl: string, path: string, init: RequestInit = {}): Promise<unknown> => {
@@ -85,10 +83,9 @@ export function createHermesGatewayTransport(options: HermesGatewayTransportOpti
       }) });
       const runId = record(created) ? (nonEmpty(created.run_id) ? created.run_id : nonEmpty(created.runId) ? created.runId : nonEmpty(created.id) ? created.id : null) : null;
       if (!runId) throw new Error('hermes_gateway_missing_run_id');
-      const deadline = Date.now() + timeoutMs;
       let latest: unknown = created;
       try {
-        while (Date.now() < deadline) {
+        while (true) {
           latest = await request(runBaseUrl, `/v1/runs/${encodeURIComponent(runId)}`);
           const status = statusOf(latest);
           if (status && TERMINAL.has(status)) {
@@ -97,7 +94,6 @@ export function createHermesGatewayTransport(options: HermesGatewayTransportOpti
           }
           await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
         }
-        throw new Error('hermes_gateway_timeout');
       } catch (error) {
         await request(runBaseUrl, `/v1/runs/${encodeURIComponent(runId)}/stop`, { method: 'POST' }).catch(() => undefined);
         throw error;

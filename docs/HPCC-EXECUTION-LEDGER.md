@@ -91,7 +91,7 @@ Update this ledger at every phase boundary and material implementation checkpoin
 ## Checkpoint 7 — Hermes gateway binding implementation
 
 - Baseline: `aacdda86246176e47c911520c9a91abb85889dcd`, branch `main`; no alternate branch is used.
-- Implemented `adapters/hermes/gateway-transport.ts` against the installed `/v1/runs` contract, including run initiation, polling, output/usage extraction, cancellation on timeout or failure, and `/api/health` to `/health` fallback.
+- Implemented `adapters/hermes/gateway-transport.ts` against the installed `/v1/runs` contract, including run initiation, polling, output/usage extraction, cleanup after post-create transport failure, and `/api/health` to `/health` fallback. The unauthorized 600-second transport deadline was removed in the HPCC-EXD-20261231-007 correction.
 - Wired the transport into `OperationalApplication` through `HPCC_HERMES_GATEWAY_ENDPOINT`, `HPCC_HERMES_GATEWAY_AUTH_FILE`, and optional `HPCC_HERMES_GATEWAY_SERVER_ID`. The token is read from the existing protected file at startup and is never logged, copied, or committed. Missing or unhealthy configuration leaves agent execution fail-closed.
 - Controlled gateway tests: 3/3 passed. Environment configuration tests: 2/2 passed. TypeScript typecheck and `git diff --check`: passed.
 - External boundary unchanged: the existing task-bridge credential is agent-scoped and cannot enumerate the 85-agent Paperclip tenant. Owner/admin Paperclip authentication or an Owner-provided export is still required before external UUID/profile reconciliation. No Paperclip files or database were modified, and no live task or financial transaction was submitted.

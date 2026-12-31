@@ -8,10 +8,10 @@ This document is the operational binding record for the HPCC runtime adapter. It
 
 - `POST /v1/runs` starts a run with the HPCC prompt and context references relative to the configured API base.
 - `GET /v1/runs/{id}` polls status, output, and usage until a terminal state.
-- `POST /v1/runs/{id}/stop` terminates timed-out or failed runs.
+- `POST /v1/runs/{id}/stop` terminates a run after a transport failure while polling.
 - `GET /api/health`, then `GET /health`, verifies gateway health without dispatching work; an API base ending in `/api` uses its relative `/health` route.
 - Bearer authorization and an optional `X-Hermes-Session-Key` are sent by the transport.
-- HTTP errors, missing run IDs, timeout, and failed terminal states fail closed.
+- HTTP errors, missing run IDs, and failed terminal states fail closed. The gateway transport does not impose an execution deadline; terminal state is determined by Hermes, and an interrupted poll attempts explicit run cleanup.
 
 `core/application/operational.ts` loads this adapter only when all required settings are present and the protected token file yields a token. A failed health check leaves the adapter disabled and records a runtime restriction; no task is dispatched through an unhealthy gateway.
 
@@ -46,6 +46,6 @@ The canonical HPCC registry contains 85 stable position IDs and records unresolv
 
 ## Verification record
 
-`tests/hermes-gateway-transport.test.ts` covers run creation and polling, timeout stop, health fallback, dashboard mapping, and multiplexed profile routing using injected transports. A host-context CEO smoke run also verified the live create/poll lifecycle without tools or financial side effects. These checks do not validate a live Paperclip organization binding.
+`tests/hermes-gateway-transport.test.ts` covers run creation and polling, post-create failure cleanup, concurrent idempotency keys, health fallback, dashboard mapping, and multiplexed profile routing using injected transports. A host-context CEO smoke run also verified the live create/poll lifecycle without tools or financial side effects. These checks do not validate a live Paperclip organization binding.
 
 Final external activation requires the Owner-authorized board key or an Owner-provided export containing the existing 85 agent records, followed by a controlled one-to-one reconciliation against `organizations/stratagem/registry/positions.yaml`.

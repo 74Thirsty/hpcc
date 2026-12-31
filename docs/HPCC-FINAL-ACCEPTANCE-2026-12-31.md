@@ -8,7 +8,7 @@ Remote verification: `origin/main` resolves to the delivered revision.
 
 ## Validation evidence
 
-- Full local suite: 607 discovered, 605 passed, 0 failed, 2 skipped, 0 not executed.
+- Full local suite: 608 discovered, 606 passed, 0 failed, 2 skipped, 0 not executed.
 - Fresh-clone suite at the delivered revision: 607 discovered, 605 passed, 0 failed, 2 skipped, 0 not executed.
 - TypeScript typecheck: passed locally and from the fresh clone.
 - `git diff --check`: passed before delivery.
@@ -38,11 +38,11 @@ The HPCC-side Hermes transport is implemented and runtime-wired:
 
 - `POST /v1/runs` initiation;
 - `GET /v1/runs/{id}` polling and output/usage extraction;
-- `POST /v1/runs/{id}/stop` timeout/failure cancellation;
+- `POST /v1/runs/{id}/stop` post-create transport-failure cleanup;
 - `/api/health` then `/health` fallback;
 - Bearer authorization, protected token-file loading, fail-closed health handling, and multiplexed `/p/{profile}/v1` routing.
 
-The five dedicated gateway transport tests pass. Configuration is documented in `.env.example` and `docs/HPCC-HERMES-PAPERCLIP-BINDING.md`.
+The six dedicated gateway transport tests pass. Configuration is documented in `.env.example` and `docs/HPCC-HERMES-PAPERCLIP-BINDING.md`.
 
 The transport preserves an explicit `/api` base, maps Hermes dashboard root/chat URLs on port 9119 to `/api`, and supports the live multiplexed `/p/{profile}/v1` base. Host-context verification found the established `hermes-gateway.service` active with PID 816 and port 9121 listening. A harmless CEO-profile smoke run completed through HTTP 202 create → HTTP 200 poll → `completed` with exact controlled output.
 

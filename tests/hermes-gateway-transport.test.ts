@@ -19,18 +19,36 @@ test('Hermes gateway transport creates, polls, and returns a completed run', asy
   assert.deepEqual(requests, ['POST http://127.0.0.1:8642/api/v1/runs', 'GET http://127.0.0.1:8642/api/v1/runs/run-1', 'GET http://127.0.0.1:8642/api/v1/runs/run-1']);
 });
 
-test('Hermes gateway transport stops a run after timeout', async () => {
+test('Hermes gateway transport stops a run after a post-create transport failure', async () => {
   const requests: string[] = [];
-  const transport = createHermesGatewayTransport({ baseUrl: 'http://127.0.0.1:8642', apiKey: 'test', timeoutMs: 2, pollIntervalMs: 10, fetchImpl: async (url, init) => {
+  let polls = 0;
+  const transport = createHermesGatewayTransport({ baseUrl: 'http://127.0.0.1:8642', apiKey: 'test', pollIntervalMs: 1, fetchImpl: async (url, init) => {
     const target = requestUrl(url);
     requests.push(`${init?.method ?? 'GET'} ${target}`);
     if (target.endsWith('/v1/runs')) return new Response(JSON.stringify({ run_id: 'run-timeout' }), { status: 201 });
-    if (target.endsWith('/v1/runs/run-timeout')) return new Response(JSON.stringify({ status: 'running' }), { status: 200 });
+    if (target.endsWith('/v1/runs/run-timeout') && polls++ === 0) return new Response(JSON.stringify({ status: 'running' }), { status: 200 });
     if (target.endsWith('/v1/runs/run-timeout/stop')) return new Response(JSON.stringify({ status: 'stopped' }), { status: 200 });
     throw new Error('unexpected request');
   } });
-  await assert.rejects(() => transport.runTurn({ authorizationDecisionId: 'd', assignmentId: 'a', positionId: 'ceo', jurisdiction: 'org:all', contextManifestId: 'm', contextDigest: 'h', messages: [{ role: 'user', content: 'hello' }], authorizedCapabilities: [] }), /timeout/i);
+  await assert.rejects(() => transport.runTurn({ authorizationDecisionId: 'd', assignmentId: 'a', positionId: 'ceo', jurisdiction: 'org:all', contextManifestId: 'm', contextDigest: 'h', messages: [{ role: 'user', content: 'hello' }], authorizedCapabilities: [] }), /unexpected request/i);
   assert.ok(requests.some((request) => request.startsWith('POST http://127.0.0.1:8642/v1/runs/run-timeout/stop')));
+});
+
+test('Hermes gateway transport allows concurrent assignments with distinct idempotency keys', async () => {
+  const keys: string[] = [];
+  const transport = createHermesGatewayTransport({ baseUrl: 'http://127.0.0.1:8642', apiKey: 'test', pollIntervalMs: 1, fetchImpl: async (url, init) => {
+    const target = requestUrl(url);
+    if (target.endsWith('/v1/runs')) {
+      keys.push(new Headers(init?.headers).get('Idempotency-Key') ?? '');
+      const key = keys.at(-1);
+      return new Response(JSON.stringify({ run_id: `run-${key}` }), { status: 202 });
+    }
+    return new Response(JSON.stringify({ status: 'completed', output: 'done' }), { status: 200 });
+  } });
+  const request = (assignmentId: string) => transport.runTurn({ authorizationDecisionId: 'd', assignmentId, positionId: 'ceo', jurisdiction: 'org:all', contextManifestId: 'm', contextDigest: 'h', correlationId: `correlation-${assignmentId}`, messages: [{ role: 'user', content: assignmentId }], authorizedCapabilities: [] });
+  const results = await Promise.all([request('a-1'), request('a-2')]);
+  assert.deepEqual(results.map((result) => result.status), ['COMPLETED', 'COMPLETED']);
+  assert.deepEqual(keys.sort(), ['correlation-a-1', 'correlation-a-2']);
 });
 
 test('Hermes gateway health uses /health when /api/health is unavailable', async () => {
