@@ -358,7 +358,11 @@ export class OperationalApplication {
     try {
       const token = await createFileTokenProvider(settings.hermesGatewayAuthFile, settings.hermesGatewayServerId)();
       if (!token) throw new Error('Hermes gateway auth token is unavailable from the configured protected file');
-      const transport = createHermesGatewayTransport({ baseUrl: settings.hermesGatewayEndpoint, apiKey: token });
+      const transport = createHermesGatewayTransport({
+        baseUrl: settings.hermesGatewayEndpoint,
+        ...(settings.hermesGatewayProfileEndpointTemplate ? { profileBaseUrlTemplate: settings.hermesGatewayProfileEndpointTemplate } : {}),
+        apiKey: token,
+      });
       const health = await transport.health?.();
       if (!health?.ok) throw new Error(health?.detail ?? 'Hermes gateway health check failed');
       this.hermesAdapter = createHermesAdapter({

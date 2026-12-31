@@ -40,11 +40,13 @@ The HPCC-side Hermes transport is implemented and runtime-wired:
 - `GET /v1/runs/{id}` polling and output/usage extraction;
 - `POST /v1/runs/{id}/stop` timeout/failure cancellation;
 - `/api/health` then `/health` fallback;
-- Bearer authorization, protected token-file loading, and fail-closed health handling.
+- Bearer authorization, protected token-file loading, fail-closed health handling, and multiplexed `/p/{profile}/v1` routing.
 
-The three dedicated gateway tests pass. Configuration is documented in `.env.example` and `docs/HPCC-HERMES-PAPERCLIP-BINDING.md`.
+The five dedicated gateway transport tests pass. Configuration is documented in `.env.example` and `docs/HPCC-HERMES-PAPERCLIP-BINDING.md`.
 
-The remaining external blocker is precise: the existing Paperclip bridge credential is agent-scoped and cannot enumerate the Stratagem tenant's 85 records. The supported Owner/admin Paperclip authorization or an Owner-provided export containing the existing Paperclip agent UUIDs and Hermes profile IDs is required for the final one-to-one reconciliation. No identifiers were fabricated, no Paperclip files or database were modified, and no live agent task or financial transaction was submitted.
+The transport preserves an explicit `/api` base, maps Hermes dashboard root/chat URLs on port 9119 to `/api`, and supports the live multiplexed `/p/{profile}/v1` base. Host-context verification found the established `hermes-gateway.service` active with PID 816 and port 9121 listening. A harmless CEO-profile smoke run completed through HTTP 202 create → HTTP 200 poll → `completed` with exact controlled output.
+
+The remaining external blocker is precise: the existing Paperclip bridge credential is agent-scoped and cannot enumerate the Stratagem tenant's 85 records. The supported Owner interaction is to sign in as the Stratagem Owner/admin board user and mint an unrestricted board API key through `POST /api/board-api-keys`; that protected key or an Owner-provided export containing the existing Paperclip agent UUIDs and Hermes profile IDs is required for the final one-to-one reconciliation. No identifiers were fabricated, no Paperclip files or database were modified, and no live agent task or financial transaction was submitted.
 
 ## Production status
 

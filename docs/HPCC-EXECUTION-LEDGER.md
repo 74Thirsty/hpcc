@@ -135,3 +135,11 @@ Update this ledger at every phase boundary and material implementation checkpoin
 ### Current acceptance disposition
 
 Local implementation and controlled validation are complete for the reconciled revision. HPCC-001 through HPCC-010 and HPCC-012 have local/controlled evidence as described above and in the acceptance documents. HPCC-011 is delivery-ready and origin currently contains the reconciled SHA, but no new implementation commit was required before this checkpoint. Independent reviewer signoff, live broker/account and market-data connectivity, production database verification, SOPS identity, production deployment, and live operational evidence remain outside this directive's authorized scope and are not labeled PASS.
+
+## Checkpoint 8 — gateway route correction and host verification
+
+- Corrected HPCC transport routing to preserve `/api`, map dashboard root/chat on port 9119, and route multiplexed profiles through `/p/{profile}/v1` while retaining run polling, output, usage, stop, health, and idempotency behavior.
+- Host-context service verification: established `hermes-gateway.service` is enabled and active with PID 816; port 9121 responds. `/health` and `/p/ceo/v1/health` returned HTTP 200. The earlier inactive result came from the restricted namespace, not the host service.
+- Controlled live CEO smoke run: HTTP 202 create, HTTP 200 poll, terminal `completed`, output `HPCC_GATEWAY_CONTROLLED_TEST_OK`; no tools, files, network actions, or financial operations were requested.
+- Paperclip auth procedure confirmed from installed docs: Owner/admin signs in as a board user, mints an unrestricted board key using `POST /api/board-api-keys` with no company/profile/channel/action restrictions, and stores it through the protected secret workflow. `GET /api/companies/79e651c2-1ea5-47d2-b4b3-f1d26686c094/agents` is the supported roster read.
+- Regression evidence after route correction: 606 discovered, 604 passed, 0 failed, 2 skipped; focused gateway/environment tests 5/5; typecheck and diff check passed.

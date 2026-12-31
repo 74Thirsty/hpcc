@@ -24,6 +24,7 @@ export interface OperationalConfiguration {
   marketDataMcpEndpoint: string;
   brokerageToolMapFile: string;
   hermesGatewayEndpoint: string;
+  hermesGatewayProfileEndpointTemplate: string;
   hermesGatewayAuthFile: string;
   hermesGatewayServerId: string;
   maxCapitalAllocationPct: number;
@@ -112,6 +113,7 @@ export function parseApplicationConfiguration(env: TradingEnvironment): Applicat
       marketDataMcpEndpoint: text(env, 'HPCC_MARKET_DATA_MCP_ENDPOINT', ''),
       brokerageToolMapFile: text(env, 'HPCC_BROKERAGE_TOOL_MAP_FILE', ''),
       hermesGatewayEndpoint: text(env, 'HPCC_HERMES_GATEWAY_ENDPOINT', ''),
+      hermesGatewayProfileEndpointTemplate: text(env, 'HPCC_HERMES_GATEWAY_PROFILE_ENDPOINT_TEMPLATE', ''),
       hermesGatewayAuthFile: text(env, 'HPCC_HERMES_GATEWAY_AUTH_FILE', ''),
       hermesGatewayServerId: text(env, 'HPCC_HERMES_GATEWAY_SERVER_ID', 'hermes'),
       maxCapitalAllocationPct,
