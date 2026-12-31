@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "departmentId": "accounting-tax",
+  "name": "Accounting & Tax",
+  "organizationId": "79e651c2-1ea5-47d2-b4b3-f1d26686c094",
+  "positionCount": 3,
+  "positions": [
+    "head-of-accounting-tax",
+    "accountant",
+    "tax-specialist"
+  ]
+}

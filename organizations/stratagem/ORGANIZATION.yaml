@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "organizationId": "79e651c2-1ea5-47d2-b4b3-f1d26686c094",
+  "organizationKey": "stratagem",
+  "name": "Stratagem",
+  "prefix": "STR",
+  "owner": {
+    "isAgent": false,
+    "excludedFromPositionCount": true
+  },
+  "departmentCounts": {
+    "executive": 3,
+    "accounting-tax": 3,
+    "finance": 22,
+    "marketing-sales": 7,
+    "engineering": 26,
+    "cybersecurity": 7,
+    "gaming": 5,
+    "publishing": 6,
+    "legal": 6
+  },
+  "positionCount": 85,
+  "source": "HPCC-EXD-20261231-006-A008"
+}

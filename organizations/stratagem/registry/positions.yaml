@@ -1,0 +1,1947 @@
+{
+  "schemaVersion": 1,
+  "organizationId": "79e651c2-1ea5-47d2-b4b3-f1d26686c094",
+  "organizationKey": "stratagem",
+  "prefix": "STR",
+  "ownerExcluded": true,
+  "positions": [
+    {
+      "number": 1,
+      "id": "ceo",
+      "name": "CEO",
+      "departmentId": "executive",
+      "parentPositionId": null,
+      "jurisdiction": [
+        "org:all"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "authority:approve",
+        "task:delegate"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 2,
+      "id": "cfo",
+      "name": "CFO",
+      "departmentId": "executive",
+      "parentPositionId": "ceo",
+      "jurisdiction": [
+        "finance"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "authority:approve",
+        "task:delegate",
+        "finance:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 3,
+      "id": "coo",
+      "name": "COO",
+      "departmentId": "executive",
+      "parentPositionId": "ceo",
+      "jurisdiction": [
+        "operations"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "authority:approve",
+        "task:delegate",
+        "operations:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 4,
+      "id": "head-of-accounting-tax",
+      "name": "Head of Accounting & Tax",
+      "departmentId": "accounting-tax",
+      "parentPositionId": "cfo",
+      "jurisdiction": [
+        "accounting"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "finance:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 5,
+      "id": "accountant",
+      "name": "Accountant",
+      "departmentId": "accounting-tax",
+      "parentPositionId": "cfo",
+      "jurisdiction": [
+        "accounting"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "finance:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 6,
+      "id": "tax-specialist",
+      "name": "Tax Specialist",
+      "departmentId": "accounting-tax",
+      "parentPositionId": "cfo",
+      "jurisdiction": [
+        "accounting"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "finance:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 7,
+      "id": "head-finance",
+      "name": "Head of Finance",
+      "departmentId": "finance",
+      "parentPositionId": "cfo",
+      "jurisdiction": [
+        "finance"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "finance:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 8,
+      "id": "chief-trading-strategist",
+      "name": "Chief Trading Strategist",
+      "departmentId": "finance",
+      "parentPositionId": "head-finance",
+      "jurisdiction": [
+        "trading"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "strategy:evaluate",
+        "strategy:surveillance:manage",
+        "market-data:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 9,
+      "id": "equity-specialist",
+      "name": "Equity Specialist",
+      "departmentId": "finance",
+      "parentPositionId": "chief-trading-strategist",
+      "jurisdiction": [
+        "trading"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "strategy:evaluate",
+        "market-data:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 10,
+      "id": "forex-specialist",
+      "name": "Forex Specialist",
+      "departmentId": "finance",
+      "parentPositionId": "chief-trading-strategist",
+      "jurisdiction": [
+        "trading"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "strategy:evaluate",
+        "market-data:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 11,
+      "id": "cryptocurrency-specialist",
+      "name": "Cryptocurrency Specialist",
+      "departmentId": "finance",
+      "parentPositionId": "chief-trading-strategist",
+      "jurisdiction": [
+        "trading"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "strategy:evaluate",
+        "market-data:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 12,
+      "id": "futures-specialist",
+      "name": "Futures Specialist",
+      "departmentId": "finance",
+      "parentPositionId": "chief-trading-strategist",
+      "jurisdiction": [
+        "trading"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "strategy:evaluate",
+        "market-data:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 13,
+      "id": "options-specialist",
+      "name": "Options Specialist",
+      "departmentId": "finance",
+      "parentPositionId": "chief-trading-strategist",
+      "jurisdiction": [
+        "trading"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "strategy:evaluate",
+        "market-data:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 14,
+      "id": "head-research",
+      "name": "Head of Research",
+      "departmentId": "finance",
+      "parentPositionId": "head-finance",
+      "jurisdiction": [
+        "research"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "market-data:read",
+        "research:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 15,
+      "id": "market-intelligence-analyst",
+      "name": "Market Intelligence Analyst",
+      "departmentId": "finance",
+      "parentPositionId": "head-research",
+      "jurisdiction": [
+        "research"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "market-data:read",
+        "research:analyze"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 16,
+      "id": "financial-news-analyst",
+      "name": "Financial News Analyst",
+      "departmentId": "finance",
+      "parentPositionId": "head-research",
+      "jurisdiction": [
+        "research"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "market-data:read",
+        "research:analyze"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 17,
+      "id": "quantitative-researcher",
+      "name": "Quantitative Researcher",
+      "departmentId": "finance",
+      "parentPositionId": "head-research",
+      "jurisdiction": [
+        "research"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "market-data:read",
+        "research:analyze"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 18,
+      "id": "economist",
+      "name": "Economist",
+      "departmentId": "finance",
+      "parentPositionId": "head-research",
+      "jurisdiction": [
+        "research"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "market-data:read",
+        "research:analyze"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 19,
+      "id": "mathematician",
+      "name": "Mathematician",
+      "departmentId": "finance",
+      "parentPositionId": "head-research",
+      "jurisdiction": [
+        "research"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "market-data:read",
+        "research:analyze"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 20,
+      "id": "physicist",
+      "name": "Physicist",
+      "departmentId": "finance",
+      "parentPositionId": "head-research",
+      "jurisdiction": [
+        "research"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "market-data:read",
+        "research:analyze"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 21,
+      "id": "portfolio-manager",
+      "name": "Portfolio Manager",
+      "departmentId": "finance",
+      "parentPositionId": "head-finance",
+      "jurisdiction": [
+        "portfolio"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "portfolio:manage",
+        "brokerage:portfolio:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 22,
+      "id": "capital-allocation-specialist",
+      "name": "Capital Allocation Specialist",
+      "departmentId": "finance",
+      "parentPositionId": "portfolio-manager",
+      "jurisdiction": [
+        "portfolio"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "portfolio:manage",
+        "risk:evaluate"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 23,
+      "id": "performance-analyst",
+      "name": "Performance Analyst",
+      "departmentId": "finance",
+      "parentPositionId": "portfolio-manager",
+      "jurisdiction": [
+        "portfolio"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "portfolio:manage",
+        "risk:evaluate"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 24,
+      "id": "risk-manager",
+      "name": "Risk Manager",
+      "departmentId": "finance",
+      "parentPositionId": "head-finance",
+      "jurisdiction": [
+        "risk"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "risk:evaluate",
+        "risk:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 25,
+      "id": "risk-analyst",
+      "name": "Risk Analyst",
+      "departmentId": "finance",
+      "parentPositionId": "risk-manager",
+      "jurisdiction": [
+        "risk"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "risk:evaluate",
+        "risk:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 26,
+      "id": "head-execution",
+      "name": "Head of Execution",
+      "departmentId": "finance",
+      "parentPositionId": "head-finance",
+      "jurisdiction": [
+        "execution"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "brokerage:account:read",
+        "brokerage:orders:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 27,
+      "id": "execution-specialist",
+      "name": "Execution Specialist",
+      "departmentId": "finance",
+      "parentPositionId": "head-execution",
+      "jurisdiction": [
+        "execution"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "brokerage:account:read",
+        "brokerage:orders:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 28,
+      "id": "account-reconciliation-specialist",
+      "name": "Account Reconciliation Specialist",
+      "departmentId": "finance",
+      "parentPositionId": "head-execution",
+      "jurisdiction": [
+        "execution"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "brokerage:account:read",
+        "brokerage:orders:read"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 29,
+      "id": "head-of-marketing-sales",
+      "name": "Head of Marketing & Sales",
+      "departmentId": "marketing-sales",
+      "parentPositionId": "cfo",
+      "jurisdiction": [
+        "marketing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "marketing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 30,
+      "id": "affiliate-marketing-director",
+      "name": "Affiliate Marketing Director",
+      "departmentId": "marketing-sales",
+      "parentPositionId": "cfo",
+      "jurisdiction": [
+        "marketing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "marketing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 31,
+      "id": "social-media-director",
+      "name": "Social Media Director",
+      "departmentId": "marketing-sales",
+      "parentPositionId": "cfo",
+      "jurisdiction": [
+        "marketing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "marketing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 32,
+      "id": "e-commerce-specialist",
+      "name": "E-Commerce Specialist",
+      "departmentId": "marketing-sales",
+      "parentPositionId": "cfo",
+      "jurisdiction": [
+        "marketing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "marketing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 33,
+      "id": "campaign-manager",
+      "name": "Campaign Manager",
+      "departmentId": "marketing-sales",
+      "parentPositionId": "cfo",
+      "jurisdiction": [
+        "marketing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "marketing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 34,
+      "id": "sales-specialist",
+      "name": "Sales Specialist",
+      "departmentId": "marketing-sales",
+      "parentPositionId": "cfo",
+      "jurisdiction": [
+        "marketing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "marketing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 35,
+      "id": "customer-retention-specialist",
+      "name": "Customer Retention Specialist",
+      "departmentId": "marketing-sales",
+      "parentPositionId": "cfo",
+      "jurisdiction": [
+        "marketing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "marketing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 36,
+      "id": "head-engineering",
+      "name": "Head of Engineering",
+      "departmentId": "engineering",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "engineering:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 37,
+      "id": "principal-systems-architect",
+      "name": "Principal Systems Architect",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 38,
+      "id": "ai-agent-engineer",
+      "name": "AI & Agent Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 39,
+      "id": "context-compilation-engineer",
+      "name": "Context Compilation Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 40,
+      "id": "python-developer",
+      "name": "Python Developer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 41,
+      "id": "quantitative-software-engineer",
+      "name": "Quantitative Software Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 42,
+      "id": "javascript-developer",
+      "name": "JavaScript Developer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 43,
+      "id": "node-js-developer",
+      "name": "Node.js Developer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 44,
+      "id": "react-developer",
+      "name": "React Developer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 45,
+      "id": "svg-specialist",
+      "name": "SVG Specialist",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 46,
+      "id": "blockchain-architect",
+      "name": "Blockchain Architect",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 47,
+      "id": "solidity-developer",
+      "name": "Solidity Developer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 48,
+      "id": "vyper-developer",
+      "name": "Vyper Developer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 49,
+      "id": "foundry-specialist",
+      "name": "Foundry Specialist",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 50,
+      "id": "data-engineer",
+      "name": "Data Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 51,
+      "id": "database-sql-engineer",
+      "name": "Database / SQL Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 52,
+      "id": "api-integration-engineer",
+      "name": "API Integration Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 53,
+      "id": "mcp-integration-engineer",
+      "name": "MCP Integration Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 54,
+      "id": "cloud-engineer",
+      "name": "Cloud Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 55,
+      "id": "linux-systems-engineer",
+      "name": "Linux Systems Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 56,
+      "id": "network-engineer",
+      "name": "Network Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 57,
+      "id": "devops-engineer",
+      "name": "DevOps Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 58,
+      "id": "cryptography-specialist",
+      "name": "Cryptography Specialist",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 59,
+      "id": "application-security-engineer",
+      "name": "Application Security Engineer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 60,
+      "id": "game-designer",
+      "name": "Game Designer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 61,
+      "id": "game-developer",
+      "name": "Game Developer",
+      "departmentId": "engineering",
+      "parentPositionId": "head-engineering",
+      "jurisdiction": [
+        "engineering"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "software:develop"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 62,
+      "id": "head-of-cybersecurity",
+      "name": "Head of Cybersecurity",
+      "departmentId": "cybersecurity",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "cybersecurity"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "security:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 63,
+      "id": "security-analyst",
+      "name": "Security Analyst",
+      "departmentId": "cybersecurity",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "cybersecurity"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "security:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 64,
+      "id": "threat-intelligence-analyst",
+      "name": "Threat Intelligence Analyst",
+      "departmentId": "cybersecurity",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "cybersecurity"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "security:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 65,
+      "id": "vulnerability-assessment-specialist",
+      "name": "Vulnerability Assessment Specialist",
+      "departmentId": "cybersecurity",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "cybersecurity"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "security:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 66,
+      "id": "digital-forensics-specialist",
+      "name": "Digital Forensics Specialist",
+      "departmentId": "cybersecurity",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "cybersecurity"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "security:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 67,
+      "id": "incident-response-specialist",
+      "name": "Incident Response Specialist",
+      "departmentId": "cybersecurity",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "cybersecurity"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "security:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 68,
+      "id": "security-systems-specialist",
+      "name": "Security Systems Specialist",
+      "departmentId": "cybersecurity",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "cybersecurity"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "security:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 69,
+      "id": "head-of-gaming",
+      "name": "Head of Gaming",
+      "departmentId": "gaming",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "gaming"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "gaming:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 70,
+      "id": "gaming-research-analyst",
+      "name": "Gaming Research Analyst",
+      "departmentId": "gaming",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "gaming"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "gaming:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 71,
+      "id": "probability-analyst",
+      "name": "Probability Analyst",
+      "departmentId": "gaming",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "gaming"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "gaming:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 72,
+      "id": "statistical-analyst",
+      "name": "Statistical Analyst",
+      "departmentId": "gaming",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "gaming"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "gaming:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 73,
+      "id": "gaming-risk-analyst",
+      "name": "Gaming Risk Analyst",
+      "departmentId": "gaming",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "gaming"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "gaming:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 74,
+      "id": "editor-in-chief",
+      "name": "Editor-in-Chief",
+      "departmentId": "publishing",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "publishing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "publishing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 75,
+      "id": "writer",
+      "name": "Writer",
+      "departmentId": "publishing",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "publishing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "publishing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 76,
+      "id": "fact-checker",
+      "name": "Fact-Checker",
+      "departmentId": "publishing",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "publishing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "publishing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 77,
+      "id": "copy-editor",
+      "name": "Copy Editor",
+      "departmentId": "publishing",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "publishing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "publishing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 78,
+      "id": "technical-writer",
+      "name": "Technical Writer",
+      "departmentId": "publishing",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "publishing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "publishing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 79,
+      "id": "publishing-specialist",
+      "name": "Publishing Specialist",
+      "departmentId": "publishing",
+      "parentPositionId": "coo",
+      "jurisdiction": [
+        "publishing"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "publishing:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 80,
+      "id": "general-counsel",
+      "name": "General Counsel",
+      "departmentId": "legal",
+      "parentPositionId": "ceo",
+      "jurisdiction": [
+        "legal"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "legal:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 81,
+      "id": "criminal-law-specialist",
+      "name": "Criminal Law Specialist",
+      "departmentId": "legal",
+      "parentPositionId": "ceo",
+      "jurisdiction": [
+        "legal"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "legal:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 82,
+      "id": "civil-litigation-specialist",
+      "name": "Civil Litigation Specialist",
+      "departmentId": "legal",
+      "parentPositionId": "ceo",
+      "jurisdiction": [
+        "legal"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "legal:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 83,
+      "id": "family-law-specialist",
+      "name": "Family Law Specialist",
+      "departmentId": "legal",
+      "parentPositionId": "ceo",
+      "jurisdiction": [
+        "legal"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "legal:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 84,
+      "id": "legal-research-specialist",
+      "name": "Legal Research Specialist",
+      "departmentId": "legal",
+      "parentPositionId": "ceo",
+      "jurisdiction": [
+        "legal"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "legal:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    },
+    {
+      "number": 85,
+      "id": "legal-secretary",
+      "name": "Legal Secretary",
+      "departmentId": "legal",
+      "parentPositionId": "ceo",
+      "jurisdiction": [
+        "legal"
+      ],
+      "capabilities": [
+        "context:read",
+        "task:execute",
+        "communication:send",
+        "task:delegate",
+        "legal:manage"
+      ],
+      "externalBinding": {
+        "status": "UNRESOLVED",
+        "paperclipAgentId": null,
+        "hermesProfileId": null,
+        "gatewayBindingId": null
+      }
+    }
+  ]
+}

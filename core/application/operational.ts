@@ -13,6 +13,7 @@ import { authorizeCapability } from '../governance/authorization.ts';
 import { createMcpAdapter, type McpAdapter } from '../../adapters/mcp/adapter.ts';
 import { createBrokerageMcpAdapter, DEFAULT_BROKERAGE_TOOL_MAP, parseBrokerageToolMap, type BrokerageMcpAdapter } from '../../adapters/integrations/brokerage.ts';
 import { createFileTokenProvider, createMcpHttpTransport } from '../../adapters/integrations/mcp-http.ts';
+import { loadCanonicalOrganization } from '../organization/canonical.ts';
 
 export interface OperationalApplicationOptions {
   configPath?: string;
@@ -297,8 +298,8 @@ export class OperationalApplication {
     const configured = this.options.configPath ?? process.env.HPCC_CONFIG_FILE;
     if (!configured) {
       this.addRestrictions('runtime configuration file is not configured; using the safe built-in governance envelope only');
-      this.log('HPCC configuration: no file configured; external integrations remain unavailable');
-      return DEFAULT_CONFIG;
+      this.log('HPCC configuration: no file configured; loading the canonical Stratagem organization registry');
+      return { ...DEFAULT_CONFIG, organization: await loadCanonicalOrganization() };
     }
     const path = resolve(configured);
     try {

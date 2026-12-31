@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "departmentId": "gaming",
+  "name": "Gaming",
+  "organizationId": "79e651c2-1ea5-47d2-b4b3-f1d26686c094",
+  "positionCount": 5,
+  "positions": [
+    "head-of-gaming",
+    "gaming-research-analyst",
+    "probability-analyst",
+    "statistical-analyst",
+    "gaming-risk-analyst"
+  ]
+}

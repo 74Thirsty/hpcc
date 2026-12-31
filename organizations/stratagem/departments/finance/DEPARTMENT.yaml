@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "departmentId": "finance",
+  "name": "Finance",
+  "organizationId": "79e651c2-1ea5-47d2-b4b3-f1d26686c094",
+  "positionCount": 22,
+  "positions": [
+    "head-finance",
+    "chief-trading-strategist",
+    "equity-specialist",
+    "forex-specialist",
+    "cryptocurrency-specialist",
+    "futures-specialist",
+    "options-specialist",
+    "head-research",
+    "market-intelligence-analyst",
+    "financial-news-analyst",
+    "quantitative-researcher",
+    "economist",
+    "mathematician",
+    "physicist",
+    "portfolio-manager",
+    "capital-allocation-specialist",
+    "performance-analyst",
+    "risk-manager",
+    "risk-analyst",
+    "head-execution",
+    "execution-specialist",
+    "account-reconciliation-specialist"
+  ]
+}

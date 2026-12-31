@@ -8,7 +8,7 @@
     "test:cases": "bash scripts/verify-tests.sh",
     "test:pilot": "npm --prefix pilot test",
     "test:python": "uv run python -m unittest discover -s python_tests -v",
-    "test:organization": "node --experimental-strip-types --test tests/organization.test.ts",
+    "test:organization": "node --experimental-strip-types --test tests/organization.test.ts tests/organization-canonical.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {

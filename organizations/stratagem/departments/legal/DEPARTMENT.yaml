@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "departmentId": "legal",
+  "name": "Legal",
+  "organizationId": "79e651c2-1ea5-47d2-b4b3-f1d26686c094",
+  "positionCount": 6,
+  "positions": [
+    "general-counsel",
+    "criminal-law-specialist",
+    "civil-litigation-specialist",
+    "family-law-specialist",
+    "legal-research-specialist",
+    "legal-secretary"
+  ]
+}

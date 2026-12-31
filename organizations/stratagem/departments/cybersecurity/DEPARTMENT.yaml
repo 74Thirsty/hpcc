@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "departmentId": "cybersecurity",
+  "name": "Cybersecurity",
+  "organizationId": "79e651c2-1ea5-47d2-b4b3-f1d26686c094",
+  "positionCount": 7,
+  "positions": [
+    "head-of-cybersecurity",
+    "security-analyst",
+    "threat-intelligence-analyst",
+    "vulnerability-assessment-specialist",
+    "digital-forensics-specialist",
+    "incident-response-specialist",
+    "security-systems-specialist"
+  ]
+}

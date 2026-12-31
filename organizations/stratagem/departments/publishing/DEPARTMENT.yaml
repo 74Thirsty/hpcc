@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "departmentId": "publishing",
+  "name": "Publishing",
+  "organizationId": "79e651c2-1ea5-47d2-b4b3-f1d26686c094",
+  "positionCount": 6,
+  "positions": [
+    "editor-in-chief",
+    "writer",
+    "fact-checker",
+    "copy-editor",
+    "technical-writer",
+    "publishing-specialist"
+  ]
+}
