@@ -1,0 +1,51 @@
+# HPCC Final Acceptance Report
+
+Directive: `HPCC-EXD-20261231-006-A009`
+Delivered revision: `760aaab22dd462524c9d2838a27721a6d671fd57`
+Repository: `74Thirsty/hpcc`
+Branch: `main` only
+Remote verification: `origin/main` resolves to the delivered revision.
+
+## Validation evidence
+
+- Full local suite: 605 discovered, 603 passed, 0 failed, 2 skipped, 0 not executed.
+- Fresh-clone suite at the delivered revision: 605 discovered, 603 passed, 0 failed, 2 skipped, 0 not executed.
+- TypeScript typecheck: passed locally and from the fresh clone.
+- `git diff --check`: passed before delivery.
+- `.env` is not tracked. Only `.env.example` was delivered, with non-secret empty integration fields.
+- Only `main` exists locally/remotely; no alternate branch was created.
+
+## Twelve-point acceptance matrix
+
+| ID | Result | Evidence and boundary |
+|---|---|---|
+| HPCC-001 | BLOCKED | HPCC runtime, lifecycle, recovery, context, strategy, account/order, and governance components are locally integrated and tested. Live external agent execution and production operation remain unavailable. |
+| HPCC-002 | PASS — controlled | Progressive Context Compilation is implemented with acquisition, classification, relevance, provenance, freshness/invalidation, persistence, budget control, delivery, and traceability tests. |
+| HPCC-003 | PASS — controlled | MCP server/tool registry, discovery, authorization, bounded calls, and adapter tests pass. External service continuity remains environment-dependent. |
+| HPCC-004 | PASS — controlled | Asset registry separates stocks, forex, and cryptocurrency and is covered by registry/scope tests. |
+| HPCC-005 | BLOCKED | Functional broker index and read-write contract boundaries are implemented and controlled-tested, including preview/submit/cancel/reconciliation. No live broker authentication or financial order was performed. |
+| HPCC-006 | PASS — controlled | 101/101 cataloged; 101/101 executable exact-ID detectors; 101/101 applicability contracts; 101/101 surveillance contracts; 101/101 alert bindings. |
+| HPCC-007 | BLOCKED | Account-management, risk, reservation, idempotency, fills, reconciliation, and recovery are controlled-tested. Live account/broker verification is unavailable and remains fail-closed. |
+| HPCC-008 | PASS — controlled | 19/19 canonical SOP definitions cover the required operational action set. |
+| HPCC-009 | PASS — controlled | 19/19 SOP workflows are linked and executable in local controlled tests. |
+| HPCC-010 | PASS | `pyproject.toml`, UV lock/install path, Python validation, npm install, and TypeScript typecheck pass from a fresh clone. |
+| HPCC-011 | PASS | Commit `760aaab22dd462524c9d2838a27721a6d671fd57` was pushed non-forced to `origin/main`; remote SHA matches local SHA. |
+| HPCC-012 | PASS — controlled | Fresh clone of the delivered SHA installed cleanly and passed typecheck plus the complete 605-case suite. |
+
+## Hermes and Paperclip binding
+
+The HPCC-side Hermes transport is implemented and runtime-wired:
+
+- `POST /v1/runs` initiation;
+- `GET /v1/runs/{id}` polling and output/usage extraction;
+- `POST /v1/runs/{id}/stop` timeout/failure cancellation;
+- `/api/health` then `/health` fallback;
+- Bearer authorization, protected token-file loading, and fail-closed health handling.
+
+The three dedicated gateway tests pass. Configuration is documented in `.env.example` and `docs/HPCC-HERMES-PAPERCLIP-BINDING.md`.
+
+The remaining external blocker is precise: the existing Paperclip bridge credential is agent-scoped and cannot enumerate the Stratagem tenant's 85 records. The supported Owner/admin Paperclip authorization or an Owner-provided export containing the existing Paperclip agent UUIDs and Hermes profile IDs is required for the final one-to-one reconciliation. No identifiers were fabricated, no Paperclip files or database were modified, and no live agent task or financial transaction was submitted.
+
+## Production status
+
+Not production-ready. Controlled HPCC implementation and delivery are complete; external Paperclip organization binding, live broker/account verification, live provider verification, production database verification, and production activation remain blocked or separately authorized work.
