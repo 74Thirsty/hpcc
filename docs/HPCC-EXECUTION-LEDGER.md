@@ -87,3 +87,20 @@ Obtain the separately authorized independent/live environment evidence for the e
 ## Update rule
 
 Update this ledger at every phase boundary and material implementation checkpoint. Never mark a requirement `PASS` without reproducible evidence from the verified revision.
+
+## Checkpoint 2 — Final reconciliation under HPCC-EXD-20261231-004
+
+- Machine identity: `root@srv2284206`; repository: `/root/home/Apps/hpcc`; branch: `main`.
+- Reconciled HEAD: `c6172988d1104b50286a431a73094c3734f86ef1`; `origin/main` resolves to the same SHA.
+- Both reported revisions are ancestors of the reconciled HEAD: `56a76699dc063f986f647a1f91afcbf050a0cd80` and `b665ec0b0a9d4807d3b795f6a3daa7d2a89f7f22`.
+- Working tree was clean before this checkpoint; no untracked `docs/superpowers/` directory or other implementation work was present.
+- Existing SSH configuration authenticated through the `github-stratagem` alias; `git ls-remote origin refs/heads/main` returned the reconciled SHA.
+- Full host-permission TypeScript verification: 173 files discovered; 168 executable; 5 zero-byte placeholders; 597 cases; 595 passed; 0 failed; 2 opt-in PostgreSQL skips; 0 not executed.
+- The two real PostgreSQL integration tests passed 2/2 against a temporary isolated `postgres:17-alpine` container, which was removed after the run. No Paperclip or production database was accessed.
+- Pilot suite: 73/73 passed. Python suite: 3/3 passed. TypeScript typecheck and `git diff --check`: passed.
+- Fresh clone of origin/main at this SHA: npm installation, network-enabled `uv sync --locked`, typecheck, full TypeScript suite, pilot suite, and Python suite passed. The temporary clone was removed.
+- Added `.env.example` as a complete non-secret configuration template. The owner-local `.env` now contains the same validated, trading-disabled defaults; broker, market-data, model, and MCP credential fields remain blank because no credentials were available. The local `.env` is not included in repository delivery.
+
+### Current acceptance disposition
+
+Local implementation and controlled validation are complete for the reconciled revision. HPCC-001 through HPCC-010 and HPCC-012 have local/controlled evidence as described above and in the acceptance documents. HPCC-011 is delivery-ready and origin currently contains the reconciled SHA, but no new implementation commit was required before this checkpoint. Independent reviewer signoff, live broker/account and market-data connectivity, production database verification, SOPS identity, production deployment, and live operational evidence remain outside this directive's authorized scope and are not labeled PASS.
