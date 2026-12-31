@@ -1,5 +1,17 @@
 HPCC
 
+# **Stratagem — Organizational Chart**
+
+This is a proposed company-wide structure, retaining your existing CEO, COO and CFO positions while establishing departments for future expansion.
+
+OWNERUltimate AuthorityCEOChief Executive OfficerCOOChief Operating OfficerCFOChief Financial OfficerEngineeringSoftware DevelopmentBusiness DevelopmentAuthorship & PublishingInfrastructure & OperationsMarketing & SalesTrading & InvestmentsFinancial ResearchRisk ManagementAccounting & TreasuryHPCCStratagem TraderShopSaavySoftware LicensingProduct Development
+
+## **Mermaid source code**
+
+OWNERUltimate AuthorityCEOChief Executive OfficerCOOChief Operating OfficerCFOChief Financial OfficerEngineeringSoftware DevelopmentBusiness DevelopmentAuthorship & PublishingInfrastructure & OperationsMarketing & SalesTrading & InvestmentsFinancial ResearchRisk ManagementAccounting & TreasuryHPCCStratagem TraderShopSaavySoftware LicensingProduct Development
+
+**Organizational status:** The Owner remains outside the agent workforce. CEO, COO and CFO remain the established executive positions. The additional departments and reporting assignments are proposed organizational divisions, not authorization to create additional Paperclip agents or activate departments beyond Finance.
+
 [![DD92B137-6E44-4095-934F-88C645E4FA4E.png](https://i.postimg.cc/qMPn7LkX/DD92B137-6E44-4095-934F-88C645E4FA4E.png)](https://postimg.cc/GHj97vTH)
 
 Hierarchical Progressive Context Compilation

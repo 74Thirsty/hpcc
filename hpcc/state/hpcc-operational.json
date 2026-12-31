@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "tenantId": "stratagem",
+      "namespace": "hpcc",
+      "id": "operational",
+      "payload": {
+        "status": {
+          "state": "RUNNING",
+          "ticks": 3,
+          "failures": 0,
+          "restrictions": [
+            "owner trading environment is not configured; trading remains disabled",
+            "runtime configuration file is not configured; using the safe built-in governance envelope only",
+            "market-data dependency is unavailable; surveillance is not ingesting fabricated events",
+            "brokerage dependency is unavailable; execution is fail-closed",
+            "resource registries are unavailable or not configured",
+            "configured brokerage MCP synchronization is unavailable",
+            "Command Center disabled; HPCC_COMMAND_CENTER_TOKEN is not configured"
+          ],
+          "startedAt": 1798542688240,
+          "lastTickAt": 1798542733284
+        },
+        "lastHealth": {
+          "status": "DEGRADED",
+          "tradingReady": false,
+          "organizationId": "stratagem",
+          "positions": 1,
+          "contextSources": 1,
+          "checks": {
+            "initialization": "READY",
+            "contextCompilation": "READY",
+            "resources": "BLOCKED",
+            "persistence": "READY",
+            "marketData": "BLOCKED",
+            "strategies": "DEGRADED",
+            "brokerage": "BLOCKED"
+          },
+          "strategyCatalog": {
+            "total": 101,
+            "cataloged": 101,
+            "registeredStrategies": 101,
+            "executableDetectors": 101,
+            "surveillanceBoundDetectors": 101,
+            "runtimeIntegratedDetectors": 101,
+            "independentlyValidatedDetectors": 0,
+            "endToEndValidatedDetectors": 0,
+            "executionCapableStrategies": 0,
+            "operationallyVerifiedStrategies": 0,
+            "implemented": 101,
+            "runtimeIntegrated": 101,
+            "tested": 101,
+            "validated": 0,
+            "executionCapable": 0,
+            "operationallyVerified": 0,
+            "integrated": 101,
+            "policyOnly": 0,
+            "setupGateOnly": 0,
+            "incomplete": 0,
+            "notImplemented": 0
+          }
+        }
+      },
+      "version": 4
+    }
+  ]
+}
