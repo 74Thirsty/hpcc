@@ -1,0 +1,2 @@
+[console_scripts]
+hpcc = hpcc_cli:main
