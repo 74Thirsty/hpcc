@@ -8,8 +8,8 @@ Remote verification: `origin/main` resolves to the delivered revision.
 
 ## Validation evidence
 
-- Full local suite: 605 discovered, 603 passed, 0 failed, 2 skipped, 0 not executed.
-- Fresh-clone suite at the delivered revision: 605 discovered, 603 passed, 0 failed, 2 skipped, 0 not executed.
+- Full local suite: 607 discovered, 605 passed, 0 failed, 2 skipped, 0 not executed.
+- Fresh-clone suite at the delivered revision: 607 discovered, 605 passed, 0 failed, 2 skipped, 0 not executed.
 - TypeScript typecheck: passed locally and from the fresh clone.
 - `git diff --check`: passed before delivery.
 - `.env` is not tracked. Only `.env.example` was delivered, with non-secret empty integration fields.
@@ -30,7 +30,7 @@ Remote verification: `origin/main` resolves to the delivered revision.
 | HPCC-009 | PASS — controlled | 19/19 SOP workflows are linked and executable in local controlled tests. |
 | HPCC-010 | PASS | `pyproject.toml`, UV lock/install path, Python validation, npm install, and TypeScript typecheck pass from a fresh clone. |
 | HPCC-011 | PASS | Commit `760aaab22dd462524c9d2838a27721a6d671fd57` was pushed non-forced to `origin/main`; remote SHA matches local SHA. |
-| HPCC-012 | PASS — controlled | Fresh clone of the delivered SHA installed cleanly and passed typecheck plus the complete 605-case suite. |
+| HPCC-012 | PASS — controlled | Fresh clone of the delivered SHA installed cleanly and passed typecheck plus the complete 607-case suite. |
 
 ## Hermes and Paperclip binding
 
